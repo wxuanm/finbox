@@ -1238,6 +1238,8 @@ function renderActiveView() {
 
 function runContextCommand(command) {
     closeMobileActionMenu();
+    const mobileAccountMenu = document.getElementById('accountMobileMenu');
+    if (mobileAccountMenu) mobileAccountMenu.open = false;
     if (command === 'add-account') {
         openAccountDialog();
         return;

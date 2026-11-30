@@ -1091,10 +1091,6 @@ button:disabled {
 
 /* Generate/refresh live in the floating menu on phones; desktop keeps them in the toolbar. */
 
-.account-menu-mobile-only {
-    display: none;
-}
-
 @media (min-width: 1540px) {
 .account-context-actions.active {
         right: auto;
@@ -5045,6 +5041,12 @@ html.chart-fullscreen-open .returns-panel {
 #assetDataView .accounts-panel .accounts-head .account-head-menu > div {
     right: 0;
     left: auto;
+}
+
+/* The phone ... menu beside the account chips. It only shows on phones (see mobile.css). */
+
+#assetDataView .account-switch-row .account-mobile-menu {
+    display: none;
 }
 
 /* The selected account's rename/delete menu: a bordered summary that opens a small list. */

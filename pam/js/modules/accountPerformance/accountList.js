@@ -88,8 +88,8 @@ export function renderAccountList() {
     // Only the rename and delete items need a selected account.
     if (wrap) wrap.hidden = !hasAccounts;
     if (menu) menu.open = false;
-    // The same rename and delete items appear in the desktop ... menu and in the phone + menu.
-    ["accountRenameBtn", "accountDeleteBtn", "accountFloatingRenameBtn", "accountFloatingDeleteBtn"].forEach(id => {
+    // The same rename and delete items appear in the desktop ... menu and in the phone ... menu beside the chips.
+    ["accountRenameBtn", "accountDeleteBtn", "accountMobileRenameBtn", "accountMobileDeleteBtn"].forEach(id => {
         document.getElementById(id)?.toggleAttribute("hidden", !hasAccounts);
     });
     if (!wrap) return;
@@ -127,10 +127,12 @@ export function bindAccountList({ onSelect, onRename, onDelete, onReorder }) {
         const id = currentSelectedId();
         if (id) onDelete(id);
     };
+    // The phone ... menu closes once one of its items is chosen; the desktop ... menu closes the same way.
+    const closeMenu = menuId => { const menu = document.getElementById(menuId); if (menu) menu.open = false; };
     document.getElementById("accountRenameBtn")?.addEventListener("click", renameSelected);
     document.getElementById("accountDeleteBtn")?.addEventListener("click", deleteSelected);
-    document.getElementById("accountFloatingRenameBtn")?.addEventListener("click", renameSelected);
-    document.getElementById("accountFloatingDeleteBtn")?.addEventListener("click", deleteSelected);
+    document.getElementById("accountMobileRenameBtn")?.addEventListener("click", () => { closeMenu("accountMobileMenu"); renameSelected(); });
+    document.getElementById("accountMobileDeleteBtn")?.addEventListener("click", () => { closeMenu("accountMobileMenu"); deleteSelected(); });
 
     wrap.addEventListener("dragstart", event => {
         const chip = event.target.closest(".account-chip");

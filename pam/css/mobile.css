@@ -171,9 +171,6 @@
 .module-tabs .context-actions.active {
         display: none;
     }
-.account-menu-mobile-only {
-        display: inline-flex;
-    }
 /* Leave room under the workspace so the fixed tab bar never covers the last row. */
 .app-shell {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -1081,13 +1078,40 @@
         align-items: center;
     }
 
+    /* One row: the account chips take the free width and scroll sideways; the Limits button sits at their right
+       as an icon only. Its label stays in the DOM for screen readers and the title tooltip. */
     .risk-panel .alloc-head-actions {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
         width: 100%;
-        justify-content: space-between;
     }
 
-    .risk-panel #riskSettingsBtn {
-        margin-left: auto;
+    .risk-panel .risk-scope-switch {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+    }
+
+    .risk-panel #riskSettingsBtn.risk-settings-btn {
+        position: relative;
+        flex: 0 0 auto;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        justify-content: center;
+        margin-left: 0;
+    }
+
+    .risk-panel #riskSettingsBtn .risk-settings-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
     }
 
     .risk-lines {
@@ -2697,15 +2721,38 @@ html body .asset-dialog .dialog-eyebrow {
         flex: 1 1 100%;
     }
 
-    /* The account chips sit in the pinned head (see above), so the switch no longer sticks on its own.
-       The switch matches the 账户收益 period bar's segmented track and selected tile, but the chips keep their
-       natural width and the row scrolls sideways, so long account names are never cut short. */
+    /* The account chips and the phone ... menu share one row. The chips take the free width and scroll sideways,
+       so long account names are never cut short; the ... button sits at their right. */
+    #assetDataView .account-switch-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* .account-card-menu is absolutely placed at the corner of the card (top/right 10px) on desktop. Here it is a
+       flex item in the row, so those offsets are cleared; otherwise it shifts left over the chips. */
+    #assetDataView .account-switch-row .account-mobile-menu {
+        display: block;
+        position: relative;
+        top: auto;
+        right: auto;
+        flex: 0 0 auto;
+    }
+
+    #assetDataView .account-switch-row .account-mobile-menu summary {
+        width: 36px;
+        height: 36px;
+    }
+
     html body .app-shell #assetDataView .account-switch {
         display: flex;
-        flex: 1 1 100%;
+        flex: 1 1 0;
+        min-width: 0;
         flex-wrap: nowrap;
         gap: 2px;
-        width: 100%;
+        width: auto;
         padding: 3px;
         border: 1px solid var(--border-color);
         border-radius: 12px;

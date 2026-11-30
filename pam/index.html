@@ -139,18 +139,6 @@
                 <button id="addSnapshotBtn" class="context-action" type="button" data-i18n-title="addSnapshot" title="新增快照" aria-label="新增快照">
                     <span data-i18n="addSnapshot">新增快照</span>
                 </button>
-                <button class="context-action account-menu-mobile-only" type="button" data-context-command="generate-snapshot" data-i18n-title="generateSnapshotsTitle" title="为全部账户生成快照" aria-label="为全部账户生成快照">
-                    <span data-i18n="generateSnapshot">生成快照</span>
-                </button>
-                <button class="context-action account-menu-mobile-only" type="button" data-context-command="refresh-quotes" data-i18n-title="refreshQuotesTitle" title="刷新全部账户行情" aria-label="刷新全部账户行情">
-                    <span data-i18n="refreshQuotes">刷新行情</span>
-                </button>
-                <button id="accountFloatingRenameBtn" class="context-action account-menu-mobile-only" type="button" hidden>
-                    <span data-i18n="renameAccount">修改名称</span>
-                </button>
-                <button id="accountFloatingDeleteBtn" class="context-action account-menu-mobile-only" type="button" hidden>
-                    <span data-i18n="deleteAccount">删除账户</span>
-                </button>
             </div>
             <button id="accountFloatingToggle" class="account-floating-toggle" type="button" data-i18n-title="assetDataActions" title="账户管理操作" aria-label="账户管理操作" aria-expanded="false">
                 <span aria-hidden="true">+</span>
@@ -216,7 +204,18 @@
                             <h2 data-i18n="tabAssetData">账户管理</h2>
                             <p data-i18n="accountListDesc">选择账户查看其快照、持仓与走势；批量操作可为全部账户生成快照或刷新行情。</p>
                         </div>
-                        <div id="accountSwitchBar" class="account-switch" role="group" data-i18n-aria-label="assetAccount" aria-label="资产账户"></div>
+                        <div class="account-switch-row">
+                            <div id="accountSwitchBar" class="account-switch" role="group" data-i18n-aria-label="assetAccount" aria-label="资产账户"></div>
+                            <details id="accountMobileMenu" class="account-card-menu account-mobile-menu">
+                                <summary data-i18n-aria-label="accountMenu" aria-label="账户菜单">...</summary>
+                                <div>
+                                    <button type="button" data-context-command="generate-snapshot" data-i18n-title="generateSnapshotsTitle" title="为全部账户生成快照" aria-label="为全部账户生成快照"><span data-i18n="generateSnapshot">生成快照</span></button>
+                                    <button type="button" data-context-command="refresh-quotes" data-i18n-title="refreshQuotesTitle" title="刷新全部账户行情" aria-label="刷新全部账户行情"><span data-i18n="refreshQuotes">刷新行情</span></button>
+                                    <button id="accountMobileRenameBtn" type="button" data-i18n="renameAccount">修改名称</button>
+                                    <button id="accountMobileDeleteBtn" type="button" data-i18n="deleteAccount">删除账户</button>
+                                </div>
+                            </details>
+                        </div>
                         <div class="alloc-head-actions">
                             <button id="generateSnapshotsBtn" class="ghost-btn alloc-head-action" type="button" data-i18n-title="generateSnapshotsTitle" title="为全部账户生成快照" aria-label="为全部账户生成快照">
                                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round"/><path d="M17 14v6M14 17h6" stroke-linecap="round"/></svg><span data-i18n="generate">生成</span>
@@ -494,9 +493,9 @@
                         </div>
                         <div class="alloc-head-actions">
                             <div id="riskScopeSwitch" class="period-switch risk-scope-switch" role="group" data-i18n-aria-label="riskScopeLabel" aria-label="范围" hidden></div>
-                            <button id="riskSettingsBtn" class="ghost-btn alloc-head-action" type="button">
+                            <button id="riskSettingsBtn" class="ghost-btn alloc-head-action risk-settings-btn" type="button" data-i18n-title="riskSettingsTitle" title="预警设置" data-i18n-aria-label="riskSettingsTitle" aria-label="预警设置">
                                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-                                <span data-i18n="riskSettings">预警设置</span>
+                                <span class="risk-settings-label" data-i18n="riskSettings">预警设置</span>
                             </button>
                         </div>
                     </div>
