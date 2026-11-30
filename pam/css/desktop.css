@@ -973,4 +973,39 @@ html body .asset-dialog .dialog-eyebrow {
         background: transparent !important;
         box-shadow: none !important;
     }
+
+    /* 账户走势 曲线/列表 icons: one segmented control, like the phone. The base desktop rule clears the frame of
+       every period-switch, so this restores the muted track and the white selected tile for this switch only. */
+    html body .app-shell #accountTrendViewSwitch.period-switch {
+        display: inline-flex;
+        flex: 0 0 auto;
+        gap: 2px;
+        width: auto;
+        padding: 3px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--surface-muted) !important;
+        box-shadow: none !important;
+    }
+
+    html body .app-shell #accountTrendViewSwitch .account-trend-view-chip {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        min-width: 36px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        border-color: transparent !important;
+        border-radius: 9px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    html body .app-shell #accountTrendViewSwitch .account-trend-view-chip.active {
+        color: var(--primary-color) !important;
+        border-color: var(--border-color) !important;
+        background: var(--surface-color) !important;
+        box-shadow: var(--shadow-sm) !important;
+    }
 }

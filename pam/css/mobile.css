@@ -2927,10 +2927,31 @@ html body .asset-dialog .dialog-eyebrow {
 @media (max-width: 720px) {
     #returnsComparisonPanel.is-collapsed > #comparisonBody,
     #holdingsPanel.is-collapsed > #holdingsBody,
-    #holdingsPanel.is-collapsed > .accounts-section-head > .holding-summary,
+    #holdingsPanel.is-collapsed > .accounts-section-head > .holding-summary-mobile,
     #holdingsPanel.is-collapsed > .accounts-section-head > .holding-toolbar,
     #holdingsPanel.is-collapsed > .accounts-section-head > .accounts-desc {
         display: none;
+    }
+
+    /* Phones: the three figures sit under the 持仓明细 title, above the filters, and the 当前筛选 line goes. The head
+       copy and the description stay in the DOM (desktop uses them); only their phone display is off. */
+    #holdingsPanel > .accounts-section-head > .holding-summary-head,
+    #holdingsPanel > .accounts-section-head > .accounts-desc {
+        display: none !important;
+    }
+
+    #holdingsPanel > .accounts-section-head > .holding-summary-mobile {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        flex: 0 0 100%;
+        width: 100%;
+        margin: 0;
+        gap: 8px;
+    }
+
+    /* Folded: the figures go with the body. Written after the display rule above, with !important to beat it. */
+    #holdingsPanel.is-collapsed > .accounts-section-head > .holding-summary-mobile {
+        display: none !important;
     }
 
     /* The phone toggle is the only title: the desktop title (heading and chevron) hides on phones. The 账户收益

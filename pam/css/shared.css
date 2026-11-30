@@ -2875,6 +2875,11 @@ select,
 
 /* Filtered totals shared by every view sit in the panel header, opposite the title. */
 
+/* The mobile copy of the figures shows on phones only (mobile.css); desktop keeps them in the head. */
+.holding-summary.holding-summary-mobile {
+    display: none;
+}
+
 .holding-summary {
     display: flex;
     flex: 0 1 auto;

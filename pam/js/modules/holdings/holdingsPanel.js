@@ -30,17 +30,24 @@ export function renderHoldingsPanel(metrics) {
 }
 
 // Filtered totals shared by every view, shown in the panel header so they don't depend on the open view.
+// Two copies: the head one (desktop) and the mobile one (phones, under the 持仓明细 title). CSS decides which is
+// shown, so only the head copy's hidden flag is toggled here; both copies get the same markup.
+const SUMMARY_IDS = ['holdingSummary', 'holdingSummaryMobile'];
+
 function renderHoldingSummary(metrics) {
-    const el = document.getElementById('holdingSummary');
-    if (!el) return;
     const { totalMarketValue, totalPnl, totalPnlPct, count } = metrics.summary;
     const hasRows = state.accounts.length > 0 && count > 0;
-    el.classList.toggle('hidden', !hasRows);
-    if (!hasRows) {
-        el.innerHTML = '';
-        return;
+    const html = hasRows ? summaryMarkup(totalMarketValue, totalPnl, totalPnlPct) : '';
+    for (const id of SUMMARY_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (id === 'holdingSummary') el.classList.toggle('hidden', !hasRows);
+        el.innerHTML = html;
     }
-    el.innerHTML = `
+}
+
+function summaryMarkup(totalMarketValue, totalPnl, totalPnlPct) {
+    return `
         <div>
             <dt>${t('totalMarketValue')}</dt>
             <dd>${formatCurrency(totalMarketValue, state.amountsHidden)}</dd>

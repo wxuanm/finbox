@@ -265,12 +265,13 @@
                         <section id="holdingsPanel" class="alloc-section accounts-section asset-holdings-panel">
                             <div class="accounts-section-head">
                                 <div class="desktop-fold-title"><h3 class="alloc-section-title"><span data-i18n="holdingsLabel">持仓明细</span> <span id="holdingAccountBadge" class="title-account-badge"></span></h3><button class="desktop-fold-btn" type="button" data-desktop-fold="holdings" aria-controls="holdingsBody" aria-expanded="true"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-                                <dl id="holdingSummary" class="holding-summary hidden" aria-live="polite"></dl>
+                                <dl id="holdingSummary" class="holding-summary holding-summary-head hidden" aria-live="polite"></dl>
                                 <p id="holdingContext" class="accounts-desc" data-i18n="holdingsDesc">当前账户的持仓、市值占比和持仓盈亏。</p>
                                 <button id="holdingsCollapseBtn" class="panel-collapse-btn" type="button" aria-controls="holdingsBody" aria-expanded="true">
                                     <span data-i18n="holdingsLabel">持仓明细</span>
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </button>
+                                <dl id="holdingSummaryMobile" class="holding-summary holding-summary-mobile" aria-live="polite"></dl>
                                 <div class="holding-toolbar">
                                     <div id="holdingViewSwitch" class="period-switch holding-view-switch hidden" role="group" data-i18n-aria-label="holdingViewLabel" aria-label="持仓展示方式"></div>
                                     <div class="asset-tool-bar">
