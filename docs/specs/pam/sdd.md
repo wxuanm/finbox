@@ -334,14 +334,9 @@ Stored data should include a schema version so that future holdings, transaction
 pam/
 ├─ index.html
 ├─ css/
-│  ├─ variables.css
-│  ├─ base.css           # shared chrome, panels, controls, dialogs, auth gate
-│  ├─ asset-data.css     # 账户管理
-│  ├─ allocation.css     # 资产配置
-│  ├─ risk.css           # 风险
-│  ├─ mobile-views.css   # 账户收益 and 账户管理 phone layouts
-│  ├─ analysis.css       # 账户收益 chart toggles and fullscreen, incl. phone
-│  └─ system.css         # 账户管理 phone rules, design-system type/surface blocks, page surfaces (last)
+│  ├─ shared.css         # tokens, base chrome, every module, and breakpoints that are not desktop/phone (460, 1100, 1540, orientation)
+│  ├─ desktop.css        # min-width 721px rules
+│  └─ mobile.css         # max-width 720px rules (loaded last)
 └─ js/
    ├─ app.js
    ├─ config/
@@ -353,19 +348,31 @@ pam/
    ├─ modules/
    │  ├─ accountPerformance/
    │  │  ├─ accountList.js
-   │  │  ├─ snapshotForm.js
-   │  │  ├─ performanceChart.js
-   │  │  ├─ metricsPanel.js
-   │  │  ├─ snapshotTable.js
-   │  │  ├─ pager.js
+   │  │  ├─ accountTrend.js
+   │  │  ├─ chartFullscreen.js
    │  │  ├─ metrics.js
+   │  │  ├─ metricsPanel.js
+   │  │  ├─ pager.js
+   │  │  ├─ performanceChart.js
+   │  │  ├─ snapshotForm.js
+   │  │  ├─ snapshotTable.js
    │  │  └─ storage.js
-   │  └─ holdings/
-   │     ├─ holdingsMetrics.js
-   │     ├─ holdingsPanel.js
-   │     ├─ quoteApi.js
-   │     ├─ snapshotValuation.js
-   │     └─ storage.js
+   │  ├─ allocation/
+   │  │  ├─ allocationMetrics.js
+   │  │  ├─ allocationPanel.js
+   │  │  └─ storage.js
+   │  ├─ holdings/
+   │  │  ├─ holdingsAllocation.js
+   │  │  ├─ holdingsChartShared.js
+   │  │  ├─ holdingsContribution.js
+   │  │  ├─ holdingsMetrics.js
+   │  │  ├─ holdingsPanel.js
+   │  │  ├─ quoteApi.js
+   │  │  ├─ snapshotValuation.js
+   │  │  └─ storage.js
+   │  └─ risk/
+   │     ├─ riskExposure.js
+   │     └─ riskPanel.js
    └─ utils/
       └─ formatter.js
 ```

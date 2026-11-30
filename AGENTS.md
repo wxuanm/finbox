@@ -11,7 +11,7 @@
 
 - `fundmonitor/`, `pam/`, and `backtest/` are separate standalone browser tools. Do not import code between them unless explicitly requested.
 - Fund Monitor entrypoints: `fundmonitor/index.html`, `fundmonitor/css/main.css`, `fundmonitor/css/variables.css`, `fundmonitor/js/app.js`.
-- PAM entrypoints: `pam/index.html`, `pam/css/variables.css`, `pam/css/base.css`, `pam/css/asset-data.css`, `pam/css/allocation.css`, `pam/css/risk.css`, `pam/css/mobile-views.css`, `pam/css/analysis.css`, `pam/css/system.css` (loaded in this order; later files win on equal specificity), `pam/js/app.js`.
+- PAM entrypoints: `pam/index.html`, `pam/css/shared.css`, `pam/css/desktop.css`, `pam/css/mobile.css` (loaded in this order; later files win on equal specificity; `shared.css` holds tokens, base rules, and the non-desktop/phone breakpoints such as 460px and 1100px), `pam/js/app.js`.
 - Backtest entrypoints: `backtest/index.html`, `backtest/css/main.css`, `backtest/css/variables.css`, `backtest/js/app.js`.
 - VSIX entrypoints: `vsix/package.json`, `vsix/src/extension.ts`, `vsix/src/views/`, `vsix/src/services/`, `vsix/src/state/`, and `vsix/media/`.
 - Cloudflare Pages Functions live under `functions/api/`: `fundgz.js`, `fundnav.js`, `history.js`, `quotes.js`, and `pam/[[path]].js`. Underscore-prefixed files and folders (`functions/api/_lib/`, `functions/api/pam/_autoSnapshot.js`) are shared modules that Pages does not route.
@@ -44,6 +44,7 @@
 - Risk exposure code is under `pam/js/modules/risk/`. Holdings carry an optional `stopPrice` (D1 `stop_price`, migration `0005`); the holdings sync write upserts and keeps `stop_price` when a client omits the key, so always send `stopPrice` (`null` when unset). `riskExposure.js` stays free of DOM, `state`, i18n, and local-timezone helpers.
 - Snapshot sync is full replace guarded by `revision`. Anything else that writes snapshots must bump `revision` the same way, or a stale browser will delete its rows. When the cloud revision has moved, the browser always loads the latest cloud data and discards its unsynced edits, telling the user when snapshots, holdings, or accounts were lost.
 - PAM imports ECharts from CDN in `pam/index.html`; handle ECharts absence without blocking account/holding management.
+- PAM CSS is split by breakpoint, not by page: `shared.css` (all widths plus the 460/1100/1540/orientation breakpoints), `desktop.css` (min-width 721px), `mobile.css` (max-width 720px, loaded last). Cascade order now matters across files: the 460px `.brand-area` and `.workspace-view.active` rules in `shared.css` lose to the 720px rules in `mobile.css` on phones (gap 10px, not 12px). Check computed styles at 390px and 1280px when editing any of them.
 
 ## Backtest Notes
 

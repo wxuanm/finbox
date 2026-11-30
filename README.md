@@ -44,14 +44,18 @@ Key features:
 - Cash-flow-adjusted account unit NAV calculation for fair account comparison.
 - Multi-account performance chart with period switches: 1M, 3M, 6M, YTD, 1Y, 3Y, and ALL.
 - Account metrics including latest value, net contribution, profit/loss, cumulative return, period return, max drawdown, annualized volatility, and Calmar ratio.
-- Current holdings management with account binding, manual valuation, allocation summaries, and A-share/fund quote refresh.
+- Current holdings management with account binding, manual valuation, optional stop prices, allocation summaries, and A-share/fund quote refresh.
+- Asset allocation by asset class across included accounts, with optional target weights, tolerance bands, per-account exclusion, and cash-in or full rebalance previews. Rebalance output is class-level only and is not instrument advice.
+- Risk exposure view that shows how much principal and net value would be lost if every position exits at its stop price.
 - Holdings-generated account snapshots for previous trading day or current day after preview and confirmation.
-- JSON backup export/import for accounts, snapshots, holdings, and preferences.
+- Daily automatic account snapshots from a scheduled Cron Worker (`workers/pam-auto-snapshot`) that calls `POST /api/pam/jobs/auto-snapshot` in an early and a final phase.
+- JSON backup export/import for accounts, snapshots, holdings, allocation settings, and preferences.
 - Chinese and English UI.
 - Hide-amount display mode that masks money amounts without hiding latest prices, quantities, percentages, charts, form inputs, or backup data.
 - Optional demo data generated only by user action.
 - Username/password login with Access-key bootstrap and recovery, D1-backed cloud persistence, and a `pam:v1:*` browser cache.
 - Dark mode.
+- The `交易记录` (Transactions) tab is a disabled placeholder.
 
 ### Portfolio Backtest
 
@@ -110,8 +114,11 @@ PAM uses Cloudflare Pages Functions at:
 /api/pam/auth/logout
 /api/pam/auth/session
 /api/pam/data
+/api/pam/jobs/auto-snapshot
 /api/quotes
 ```
+
+`POST /api/pam/jobs/auto-snapshot` accepts only `Authorization: Bearer <PAM_JOB_SECRET>` (session cookies are ignored) with a `{ "phase": "early" | "final" }` body. It is called by the Cron Worker, not by the browser. Deploy Pages before the Worker. See `docs/specs/pam/cloud-deployment.md`.
 
 Examples:
 
@@ -185,18 +192,22 @@ finbox/
 ├─ pam/
 │  ├─ index.html                # PAM page
 │  ├─ css/
-│  │  ├─ main.css               # PAM layout and components
-│  │  └─ variables.css          # PAM theme variables
+│  │  ├─ shared.css             # Tokens, base chrome, modules, non-phone/desktop breakpoints
+│  │  ├─ desktop.css            # Desktop layout (min-width 721px)
+│  │  └─ mobile.css             # Phone layout (max-width 720px), loaded last
 │  └─ js/
-│     ├─ app.js                 # PAM bootstrap and orchestration
+│     ├─ app.js                 # PAM bootstrap, auth gate, view switching
 │     ├─ config/
 │     │  ├─ i18n.js             # Chinese/English strings
 │     │  └─ state.js            # Runtime state
 │     ├─ core/
+│     │  ├─ cloudSync.js        # D1 cloud sync with revision guard
 │     │  └─ theme.js            # Theme handling
 │     ├─ modules/
-│     │  ├─ accountPerformance/ # Account performance module
-│     │  └─ holdings/           # Current holdings module
+│     │  ├─ accountPerformance/ # 账户收益: chart, metrics, account list, snapshots
+│     │  ├─ allocation/         # 资产配置: classes, targets, rebalance
+│     │  ├─ holdings/           # 账户管理: holdings, quotes, valuation
+│     │  └─ risk/               # 风险敞口: stop-based exposure
 │     └─ utils/
 │        └─ formatter.js        # Formatting helpers
 ├─ docs/

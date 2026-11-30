@@ -1,0 +1,2769 @@
+/* PAM phone styles (max-width: 720px). Loaded last, so it wins over shared and desktop rules that
+   reach phones. */
+
+@media (max-width: 720px) {
+.app-shell {
+        padding: 0 12px 28px;
+    }
+.global-header,
+.hero {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+    }
+.brand-area {
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+        gap: 10px;
+    }
+.brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+    }
+.brand-mark svg {
+        width: 20px;
+        height: 20px;
+    }
+.brand-meta {
+        display: none;
+    }
+.brand-copy h1,
+.hero h1 {
+        overflow: hidden;
+        font-size: 20px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+.brand-copy p,
+.hero p {
+        display: none;
+    }
+.split-head {
+        flex-direction: column;
+    }
+.account-form,
+.compact-account-form,
+.asset-tool-bar {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+.asset-holdings-panel .asset-tool-bar {
+        align-self: flex-start;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+    }
+.asset-holdings-panel .asset-tool-bar select {
+        color: var(--heading-color);
+        background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.68), transparent 58%),
+        var(--surface-elevated);
+        box-shadow: var(--shadow-sm);
+        font-weight: 850;
+    }
+.form-context-grid,
+.snapshot-value-grid,
+.holding-context-grid,
+.holding-instrument-grid,
+.holding-valuation-grid {
+        grid-template-columns: 1fr;
+    }
+.holding-form.cash-mode .holding-valuation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+.form-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+.form-actions .primary-btn,
+.form-actions .ghost-btn {
+        width: 100%;
+    }
+.hero-actions {
+        width: auto;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-left: auto;
+    }
+.cloud-sync-status {
+        min-height: 32px;
+        padding: 7px 9px;
+    }
+.cloud-sync-status span {
+        display: none;
+    }
+.hero-actions .icon-btn {
+        width: 38px;
+        min-height: 38px;
+    }
+.desktop-action {
+        display: none;
+    }
+.mobile-more-actions {
+        display: block;
+    }
+/* Header sits flush at the top of the screen and stays pinned so the top "..." menu is always reachable while scrolling.
+           It shares the bottom bar's flat full-width look: no card radius, gradient, or side border.
+           The .app-shell > prefix outranks the base .global-header card rules declared later in this file. */
+.app-shell > .global-header,
+.app-shell > .hero {
+        position: sticky;
+        top: 0;
+        z-index: 35;
+        margin: 0 -12px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-top, 0px));
+        border: 0;
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 0;
+        background: var(--surface-elevated);
+        box-shadow: 0 10px 26px -18px rgb(15 23 42 / 0.36);
+        backdrop-filter: blur(18px);
+    }
+:root[data-theme="dark"] .global-header,
+:root[data-theme="dark"] .hero {
+        background: var(--surface-elevated);
+        box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.5);
+    }
+/* Module tabs move to a fixed bottom bar, within reach of the thumb. */
+.module-tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-top: 1px solid var(--border-color);
+        border-radius: 0;
+        background: var(--surface-elevated);
+        box-shadow: 0 -10px 26px -18px rgb(15 23 42 / 0.36);
+        backdrop-filter: blur(18px);
+    }
+.module-tabs::before {
+        display: none;
+    }
+.module-tab-list {
+        justify-content: space-around;
+        gap: 2px;
+    }
+.module-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 4px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+/* A not-yet-available module would take a quarter of the bar without doing anything. */
+.module-tab:disabled {
+        display: none;
+    }
+/* The desktop batch toolbar stays hidden on phones; its actions are in the floating menu. */
+.module-tabs .context-actions.active {
+        display: none;
+    }
+.account-menu-mobile-only {
+        display: inline-flex;
+    }
+/* Leave room under the workspace so the fixed tab bar never covers the last row. */
+.app-shell {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+.workspace {
+        border-radius: 24px;
+    }
+.account-context-actions.active {
+        position: fixed;
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        left: auto;
+        z-index: 36;
+        display: block;
+        width: auto;
+        min-width: 0;
+        filter: drop-shadow(0 14px 22px rgb(15 23 42 / 0.18));
+        touch-action: none;
+        user-select: none;
+    }
+.panel {
+        border-radius: 0;
+    }
+.panel-head {
+        padding: 16px 18px 8px;
+    }
+.module-tab-list {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+
+
+
+.management-panel .panel-head {
+        position: relative;
+    }
+.asset-holdings-panel .panel-head h2,
+.table-panel .panel-head h2 {
+        display: grid;
+        gap: 7px;
+        font-size: 19px;
+        line-height: 1.12;
+    }
+.asset-holdings-panel .panel-head p,
+.table-panel .panel-head p {
+        max-width: 100%;
+        font-size: 12px;
+    }
+.asset-holdings-panel .title-account-badge,
+.table-panel .title-account-badge {
+        width: fit-content;
+        max-width: 100%;
+        margin-left: 0;
+        padding: 4px 9px;
+        border-color: color-mix(in srgb, var(--primary-color) 24%, var(--border-color));
+        color: var(--primary-color);
+        background: var(--primary-soft);
+        font-size: 11px;
+        font-weight: 900;
+    }
+.management-panel .asset-tool-bar {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+.management-panel .asset-tool-bar label {
+        padding: 0;
+    }
+
+
+
+.mobile-more-actions .icon-btn {
+        width: 38px;
+        padding: 0;
+        min-height: 38px;
+    }
+.asset-dialog,
+.asset-dialog.wide-dialog,
+.asset-dialog.narrow-dialog,
+.asset-dialog.snapshot-generate-dialog {
+        inset: auto 10px max(10px, env(safe-area-inset-bottom));
+        margin: 0 auto;
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px - env(safe-area-inset-bottom));
+        border-radius: 20px 20px 18px 18px;
+    }
+.asset-dialog-header {
+        padding: 16px 16px 12px;
+    }
+.asset-dialog-header h2 {
+        font-size: 20px;
+    }
+.asset-dialog-body {
+        padding: 14px 15px 16px;
+    }
+.snapshot-choice-grid,
+.snapshot-preview-hero,
+.snapshot-preview-accounts {
+        grid-template-columns: 1fr;
+    }
+.snapshot-choice-card {
+        min-height: auto;
+        padding: 14px;
+    }
+.snapshot-generate-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+.form-card {
+        padding: 13px;
+        border-radius: 16px;
+    }
+.form-card-head {
+        gap: 8px;
+    }
+.form-card-head > span {
+        width: 30px;
+        height: 30px;
+    }
+.form-note-field {
+        padding: 12px;
+    }
+.holding-table,
+.comparison-table {
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+.holding-table {
+        border-spacing: 0 12px;
+    }
+.holding-table thead,
+.comparison-table thead {
+        display: none;
+    }
+.holding-table tbody,
+.holding-table tr,
+.holding-table td,
+.comparison-table tbody,
+.comparison-table tr,
+.comparison-table td {
+        display: block;
+        width: 100%;
+    }
+.holding-table tbody {
+        display: grid;
+        gap: 12px;
+    }
+.holding-table tr,
+.comparison-table tr {
+        position: relative;
+        overflow: hidden;
+        padding: 15px;
+        border: 1px solid color-mix(in srgb, var(--border-color) 82%, transparent);
+        border-radius: 22px;
+        background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent-color) 12%, transparent), transparent 44%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.62), transparent 46%),
+        var(--surface-elevated);
+        box-shadow: 0 18px 36px -30px rgb(15 23 42 / 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+    }
+.holding-table tr::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
+    }
+.holding-table tbody tr:nth-child(even) {
+        background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary-color) 12%, transparent), transparent 46%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.56), transparent 48%),
+        var(--surface-elevated);
+    }
+.holding-table tbody tr:hover {
+        box-shadow: 0 20px 40px -30px rgb(15 23 42 / 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.64);
+    }
+.holding-table td,
+.comparison-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 0;
+        text-align: right;
+    }
+.holding-table td::before,
+.comparison-table td::before {
+        flex: 0 0 auto;
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        text-align: left;
+        text-transform: uppercase;
+    }
+.holding-table td:nth-child(1),
+.comparison-table td:nth-child(1) {
+        display: block;
+        padding: 0 0 12px;
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+        text-align: left;
+    }
+.holding-table td:first-child strong {
+        max-width: calc(100% - 4px);
+        font-size: 17px;
+        letter-spacing: -0.025em;
+    }
+.holding-table td:first-child small {
+        display: inline-flex;
+        max-width: 100%;
+        margin-top: 8px;
+        padding: 4px 8px;
+        border: 1px solid color-mix(in srgb, var(--accent-color) 22%, var(--border-color));
+        border-radius: 999px;
+        color: var(--muted-text);
+        background: color-mix(in srgb, var(--accent-color) 7%, transparent);
+        font-size: 11px;
+        font-weight: 850;
+    }
+.comparison-table td:first-child {
+        padding-bottom: 11px;
+    }
+.holding-table td:nth-child(1)::before,
+.comparison-table td:nth-child(1)::before {
+        display: none;
+    }
+.comparison-table td[data-mobile-label]::before {
+        content: attr(data-mobile-label);
+    }
+.holding-table td:nth-child(2)::before { content: "市值"; }
+.holding-table td:nth-child(3)::before { content: "成本/现价"; }
+.holding-table td:nth-child(4)::before { content: "持仓盈亏"; }
+.holding-table td:nth-child(5)::before { content: "仓位"; }
+.holding-table td:nth-child(6)::before { content: "估值状态"; }
+.holding-table td:nth-child(7)::before {
+        content: "操作";
+        align-self: center;
+    }
+.holding-table tr {
+        display: block;
+        padding: 16px;
+    }
+.holding-table td {
+        min-width: 0;
+        width: 100%;
+    }
+.holding-table td:nth-child(1) {
+        position: relative;
+        padding: 0 48px 13px 0;
+    }
+.holding-table td:nth-child(1)::after {
+        content: "";
+        position: absolute;
+        top: 1px;
+        right: 0;
+        width: 38px;
+        height: 38px;
+        border: 1px solid color-mix(in srgb, var(--primary-color) 24%, var(--border-color));
+        border-radius: 14px;
+        background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.68), transparent 34%),
+        linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), var(--shadow-sm);
+    }
+.holding-table td:nth-child(2),
+.holding-table td:nth-child(4) {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 8px;
+        min-height: 82px;
+        margin-top: 10px;
+        padding: 12px;
+        border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
+        border-radius: 18px;
+        text-align: left !important;
+        background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.54), transparent 54%),
+        color-mix(in srgb, var(--surface-muted) 78%, transparent);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+.holding-table td:nth-child(2)::before,
+.holding-table td:nth-child(4)::before {
+        margin-bottom: 0;
+    }
+.holding-table td:nth-child(2) {
+        background:
+        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary-color) 16%, transparent), transparent 58%),
+        linear-gradient(145deg, var(--surface-elevated), var(--surface-muted));
+        font-size: 18px;
+        letter-spacing: -0.035em;
+    }
+.holding-table td:nth-child(4) {
+        background:
+        radial-gradient(circle at 100% 0%, currentColor 0, transparent 1px),
+        linear-gradient(145deg, var(--surface-elevated), var(--surface-muted));
+    }
+.holding-table td:nth-child(4) .price-pair > span {
+        font-size: 17px;
+    }
+.holding-table td:nth-child(2)::before,
+.holding-table td:nth-child(4)::before,
+.holding-table td:nth-child(2) .price-pair,
+.holding-table td:nth-child(4) .price-pair {
+        width: 100%;
+    }
+.holding-table td:nth-child(2) .price-pair,
+.holding-table td:nth-child(4) .price-pair {
+        align-items: flex-start;
+    }
+.holding-table td:nth-child(3),
+.holding-table td:nth-child(5),
+.holding-table td:nth-child(6) {
+        min-height: 34px;
+        padding: 8px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 54%, transparent);
+    }
+.holding-table td:nth-child(6) {
+        border-bottom: 0;
+    }
+.holding-table td:nth-child(7) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        margin-top: 2px;
+        padding-top: 12px;
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+    }
+.holding-table td:nth-child(7) .row-actions {
+        width: 100%;
+    }
+.holding-table td:nth-child(7) .mini-btn.icon-btn {
+        flex: 1 1 0;
+        width: auto;
+        max-width: 96px;
+        color: var(--heading-color);
+        background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.54), transparent),
+        var(--surface-muted);
+    }
+.holding-table-wrap .holding-table,
+.holding-table-wrap .holding-table tbody,
+.holding-table-wrap .holding-table tr,
+.holding-table-wrap .holding-table td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+.holding-table-wrap .holding-table {
+        border-spacing: 0;
+    }
+.holding-table-wrap .holding-table tbody {
+        display: grid !important;
+        gap: 12px;
+    }
+.holding-table-wrap .holding-table td:not(:first-child) {
+        display: none !important;
+    }
+.holding-table-wrap .holding-table tr {
+        margin: 0;
+    }
+.holding-table-wrap .holding-table td {
+        position: relative;
+        clear: both;
+        float: none;
+        padding: 8px 0;
+        text-align: left !important;
+    }
+.holding-table-wrap .holding-table td::before {
+        display: block;
+        margin: 0 0 5px;
+        line-height: 1.2;
+    }
+.holding-table-wrap .holding-table td:nth-child(1)::before {
+        display: none;
+    }
+.holding-table-wrap .holding-table td:nth-child(3),
+.holding-table-wrap .holding-table td:nth-child(5),
+.holding-table-wrap .holding-table td:nth-child(6) {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 40px;
+        text-align: right !important;
+    }
+.holding-table-wrap .holding-table td:nth-child(3)::before,
+.holding-table-wrap .holding-table td:nth-child(5)::before,
+.holding-table-wrap .holding-table td:nth-child(6)::before {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+.holding-table-wrap .holding-table td:nth-child(7) {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        padding-top: 12px;
+    }
+.holding-table-wrap .holding-table td:nth-child(7)::before {
+        margin: 0;
+    }
+.holding-table-wrap .holding-table .price-pair,
+.holding-table-wrap .holding-table .valuation-status,
+.holding-table-wrap .holding-table .status-pair {
+        max-width: 100%;
+    }
+.holding-table-wrap .holding-table td:nth-child(3) .price-pair,
+.holding-table-wrap .holding-table td:nth-child(5),
+.holding-table-wrap .holding-table td:nth-child(6) .valuation-status {
+        margin-left: auto;
+    }
+.holding-table-wrap .holding-table tr {
+        padding: 0;
+        border: 1px solid color-mix(in srgb, var(--primary-color) 18%, var(--border-color));
+        border-radius: 24px;
+    }
+.holding-table-wrap .holding-table tr::before {
+        width: 100%;
+        inset: 0 0 auto;
+    }
+.holding-table-wrap .holding-table td {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+.holding-table-wrap .holding-table td:nth-child(1) {
+        min-height: 0;
+        padding: 0;
+        border-bottom: 0;
+        background: transparent;
+    }
+.holding-table-wrap .holding-table td:nth-child(1)::after {
+        content: none;
+    }
+.holding-table-wrap .holding-table td:nth-child(1)::before {
+        content: none;
+    }
+.holding-table-wrap .holding-table td:first-child > strong,
+.holding-table-wrap .holding-table td:first-child > small {
+        display: none;
+    }
+.holding-table-wrap .holding-table .holding-asset-cell {
+        display: none;
+    }
+.holding-table-wrap .holding-table > tbody > tr > td:not(:first-child) {
+        display: none !important;
+    }
+.holding-table .number-cell {
+        text-align: right !important;
+        color: var(--heading-color);
+        font-size: 15px;
+        font-weight: 900;
+    }
+.row-actions {
+        justify-content: flex-end;
+        gap: 8px;
+    }
+.row-actions .mini-btn.icon-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        border-radius: 14px;
+        background: var(--surface-muted);
+    }
+.valuation-status,
+.price-pair {
+        align-items: flex-end;
+    }
+.price-pair > span {
+        font-size: 15px;
+    }
+.price-pair small,
+.status-pair small {
+        font-size: 11px;
+    }
+.valuation-status {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--surface-muted);
+        font-size: 12px;
+        font-weight: 850;
+    }
+.valuation-status.stale {
+        background: rgba(245, 158, 11, 0.12);
+    }
+.holding-table-wrap .holding-table tr {
+        border-color: color-mix(in srgb, var(--primary-color) 18%, var(--border-color));
+        background:
+        radial-gradient(circle at 0 0, var(--primary-soft), transparent 38%),
+        radial-gradient(circle at 100% 0, var(--accent-soft), transparent 30%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.58), transparent 44%),
+        var(--surface-elevated);
+        box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    }
+.holding-table-wrap .holding-table tr::before {
+        height: 3px;
+    }
+}
+
+/* Phones use the type scale at the end of this file: headings at 700 with no negative tracking. */
+
+@media (max-width: 720px) {
+.brand-copy h1,
+.hero h1,
+.panel h2,
+.asset-dialog-header h2,
+.form-card-head h3,
+.confirm-dialog-copy strong {
+        font-weight: 700 !important;
+        letter-spacing: 0 !important;
+    }
+}
+
+@media (max-width: 720px) {
+.workspace-view.active {
+        gap: 12px;
+        padding: 12px;
+    }
+.management-panel {
+        border-radius: 20px;
+    }
+.management-panel .panel-head {
+        padding: 16px 15px 12px;
+    }
+.comparison-table-wrap,
+.management-panel .holding-table-wrap {
+        margin: 10px 10px 14px;
+    }
+.chart-range-note {
+        justify-content: flex-start;
+        margin: 0 10px -2px;
+    }
+.chart-hints {
+        margin: 0 10px 2px;
+    }
+.asset-tool-bar,
+.period-switch {
+        width: 100%;
+        padding: 4px;
+    }
+.comparison-table-wrap {
+        overflow: visible;
+    }
+.comparison-table tbody {
+        gap: 12px;
+    }
+.comparison-table tr {
+        border-color: color-mix(in srgb, var(--primary-color) 18%, var(--border-color));
+    }
+.comparison-table tr::before {
+        content: "";
+        height: 3px;
+        margin: -13px -13px 12px;
+        background: linear-gradient(90deg, transparent, var(--primary-color), var(--accent-color), transparent);
+        opacity: 0.62;
+    }
+.comparison-table-wrap {
+        overflow-x: auto;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 20px;
+        background: var(--surface-elevated);
+        box-shadow: var(--shadow-sm);
+    }
+.comparison-table {
+        display: table;
+        min-width: 720px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+.comparison-table thead {
+        display: table-header-group;
+    }
+.comparison-table tbody {
+        display: table-row-group;
+    }
+.comparison-table tr {
+        display: table-row;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+.comparison-table tr::before {
+        display: none;
+    }
+.comparison-table th,
+.comparison-table td {
+        display: table-cell;
+        width: auto;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+.comparison-table td::before {
+        display: none;
+        content: none;
+    }
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+        min-width: 128px;
+    }
+}
+
+@media (max-width: 720px) {
+.chart-panel .split-head > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+.chart-panel .period-switch {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-end;
+        scrollbar-width: none;
+    }
+.chart-panel .period-switch::-webkit-scrollbar {
+        display: none;
+    }
+.chart-panel .period-chip {
+        flex: 0 0 auto;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}
+
+@media (max-width: 720px) {
+.asset-holdings-panel .split-head {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 10px;
+    }
+.asset-holdings-panel .panel-head > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+.asset-holdings-panel .panel-head h2 {
+        display: block;
+        font-size: 19px;
+        line-height: 1.2;
+    }
+.table-panel .panel-head h2 {
+        display: block;
+        font-size: 19px;
+        line-height: 1.2;
+    }
+.asset-holdings-panel .title-account-badge {
+        margin-left: 6px;
+        vertical-align: 2px;
+    }
+.table-panel .title-account-badge {
+        max-width: min(180px, 46vw);
+        margin-left: 6px;
+        vertical-align: 2px;
+    }
+.asset-holdings-panel .asset-tool-bar,
+.management-panel .asset-holdings-panel .asset-tool-bar {
+        flex: 0 0 auto;
+        grid-template-columns: repeat(2, 108px);
+        width: auto;
+        min-width: 0;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+.asset-holdings-panel .asset-tool-bar select {
+        min-height: 34px;
+        padding: 6px 28px 6px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+    }
+.asset-holdings-panel .title-account-badge {
+        max-width: min(140px, 34vw);
+    }
+.comparison-table-wrap .comparison-table tr,
+.holding-table-wrap .holding-table tr,
+.holding-table-wrap .holding-table td:nth-child(2),
+.holding-table-wrap .holding-table td:nth-child(4) {
+        background: var(--surface-elevated) !important;
+        box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    }
+.comparison-table-wrap .comparison-table tr,
+.holding-table-wrap .holding-table tr {
+        transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+.comparison-table-wrap .comparison-table tr:hover,
+.comparison-table-wrap .comparison-table tr.active {
+        background: var(--surface-elevated) !important;
+        border-color: color-mix(in srgb, var(--primary-color) 28%, var(--border-color)) !important;
+        box-shadow: 0 18px 38px -28px rgb(15 23 42 / 0.42), inset 3px 0 0 var(--accent-color) !important;
+        transform: translateY(-1px);
+    }
+.holding-table-wrap .holding-table td:nth-child(2),
+.holding-table-wrap .holding-table td:nth-child(4) {
+        display: none !important;
+        min-height: 0 !important;
+        margin-top: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-size: inherit !important;
+        letter-spacing: 0 !important;
+    }
+.holding-table-wrap .holding-table td:nth-child(2) .price-pair,
+.holding-table-wrap .holding-table td:nth-child(4) .price-pair,
+.holding-table-wrap .holding-table td:nth-child(4) .price-pair > span {
+        width: auto !important;
+        align-items: flex-end !important;
+        font-size: 12px !important;
+    }
+.holding-table-wrap .holding-table tr:hover {
+        background: var(--surface-elevated) !important;
+        border-color: color-mix(in srgb, var(--primary-color) 28%, var(--border-color)) !important;
+        box-shadow: 0 18px 38px -28px rgb(15 23 42 / 0.42), inset 3px 0 0 var(--accent-color) !important;
+        transform: translateY(-1px);
+    }
+.holding-table-wrap .holding-table tr::before {
+        background: linear-gradient(90deg, transparent, var(--primary-color), var(--accent-color), transparent);
+        opacity: 0.42;
+    }
+}
+
+@media (max-width: 720px) {
+/* Phones: the view switch becomes a full-width segmented control, filters split the next row. */
+.holding-toolbar .holding-view-switch,
+.management-panel .holding-toolbar .holding-view-switch {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+.holding-toolbar .period-chip {
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: 12px;
+    }
+.holding-toolbar .asset-tool-bar,
+.management-panel .asset-holdings-panel .holding-toolbar .asset-tool-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        margin-left: 0;
+    }
+/* Phones: three figures don't fit beside the title, so they drop under it as an even row. */
+.asset-holdings-panel .split-head:has(.holding-summary:not(.hidden)) {
+        flex-direction: column;
+        align-items: stretch;
+    }
+.holding-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+.holding-summary > div {
+        text-align: left;
+    }
+.holding-summary dt {
+        font-size: 10px;
+    }
+.holding-summary dd {
+        font-size: 14px;
+    }
+.holding-chart-canvas {
+        height: 308px;
+    }
+/* Phones: the panel already frames the chart, so a second card would only cost width. */
+.holding-chart-view {
+        margin: 10px 4px 14px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+.holding-chart-stats {
+        gap: 8px 20px;
+        padding: 4px 4px 10px;
+    }
+.holding-chart-stats strong {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 720px) {
+.account-trend-panel .split-head {
+        flex-direction: column;
+    }
+.account-trend-panel .split-head > div:first-child {
+        flex: 0 0 auto;
+    }
+
+.account-trend-panel .account-trend-period-switch {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+.account-trend-panel .period-switch::-webkit-scrollbar {
+        display: none;
+    }
+.account-trend-panel .period-chip {
+        flex: 0 0 auto;
+        min-height: 30px;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+/* Phones: the chart/list switch becomes a full-width segmented control, like the holdings view switch. */
+
+.account-trend-table th,
+.account-trend-table td {
+        padding: 9px 10px;
+    }
+}
+
+@media (max-width: 720px) {
+    .allocation-panel .split-head {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .allocation-panel .alloc-head-actions {
+        margin-left: auto;
+    }
+
+    .alloc-content {
+        gap: 14px;
+        padding: 12px 10px 16px;
+    }
+
+    .alloc-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .alloc-stats.four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Three stats: the total spans a row; four stats already pair up as 2×2. */
+    .alloc-stats:not(.four) > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .alloc-target-total .ghost-btn {
+        margin-left: 0;
+    }
+
+    .alloc-target-field input {
+        width: 84px;
+    }
+
+    /* Full-width two-segment control, like the holdings view switch. */
+    .alloc-rebalance-head .alloc-mode-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .alloc-stats > div {
+        padding: 10px 12px;
+    }
+
+    .alloc-stats strong {
+        font-size: 18px;
+    }
+
+    .alloc-notice {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .alloc-notice-action {
+        grid-row: auto;
+        grid-column: 1;
+        justify-self: start;
+    }
+
+    .alloc-table th,
+    .alloc-table td {
+        padding: 7px 8px;
+    }
+}
+
+@media (max-width: 720px) {
+    .risk-panel .split-head {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .risk-panel .alloc-head-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .risk-panel #riskSettingsBtn {
+        margin-left: auto;
+    }
+
+    .risk-lines {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .risk-line {
+        padding: 12px;
+    }
+
+    .risk-line-value strong {
+        font-size: 22px;
+    }
+
+    .risk-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .risk-figures > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .risk-figures > div {
+        padding: 10px 12px;
+    }
+
+    .risk-trial-card {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 720px) {
+    
+
+    
+
+    
+
+    
+
+    /* One card: name, update date, and menu on the head line; three figures in a divided row. */
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    /* Columns size to their figures, so a long total takes width from the shorter percentages. */
+    
+
+    
+
+    
+
+    
+
+    
+
+    /* Holdings: the table (and its card restyling) gives way to the divided list. */
+    .holding-table-wrap .holding-table {
+        display: none !important;
+    }
+
+    .management-panel .holding-table-wrap {
+        margin: 8px 10px 12px;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .holding-list {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
+        border-radius: var(--radius-lg);
+        background: var(--surface-color);
+    }
+
+    .holding-row + .holding-row {
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+    }
+
+    .holding-row {
+        position: relative;
+    }
+
+    /* Weight bar: a thin underline across the bottom of the row, as wide as the position. */
+    .holding-row::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: var(--weight, 0%);
+        height: 2px;
+        border-radius: 0 2px 2px 0;
+        background: color-mix(in srgb, var(--primary-color) 70%, transparent);
+        pointer-events: none;
+    }
+
+    .holding-row.expanded::after {
+        display: none;
+    }
+
+    .holding-row-toggle {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 14px;
+        grid-template-areas: "name figures chevron";
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        min-height: 52px;
+        padding: 8px 10px 9px 12px;
+        border: 0;
+        border-radius: inherit;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .holding-row-toggle:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+    }
+
+    .holding-row.expanded .holding-row-toggle {
+        background: var(--primary-soft);
+    }
+
+    .holding-row-name {
+        display: grid;
+        grid-area: name;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .holding-row-name strong {
+        overflow: hidden;
+        color: var(--heading-color);
+        font-size: 14px;
+        font-weight: 850;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .holding-row-stale {
+        color: var(--warning-color);
+    }
+
+    .holding-row-name small,
+    .holding-row-figures small {
+        overflow: hidden;
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .holding-row-figures {
+        display: grid;
+        grid-area: figures;
+        gap: 2px;
+        justify-items: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .holding-row-figures strong {
+        color: var(--heading-color);
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+    .holding-row-chevron {
+        grid-area: chevron;
+        color: var(--muted-text);
+        transition: transform 0.16s ease;
+    }
+
+    .holding-row.expanded .holding-row-chevron {
+        transform: rotate(90deg);
+    }
+
+    .holding-row-details {
+        display: grid;
+        gap: 10px;
+        padding: 4px 14px 12px;
+        background: var(--primary-soft);
+    }
+
+    .holding-row-details[hidden] {
+        display: none;
+    }
+
+    .holding-row-details dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 12px;
+        margin: 0;
+        padding-top: 10px;
+        border-top: 1px dashed color-mix(in srgb, var(--border-color) 80%, transparent);
+    }
+
+    .holding-row-details dt {
+        color: var(--muted-text);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .holding-row-details dd {
+        margin: 2px 0 0;
+        color: var(--heading-color);
+        font-size: 13px;
+        font-weight: 850;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .holding-row-details dd.valuation-status.stale {
+        color: var(--warning-color);
+    }
+
+    .holding-row-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .holding-row-actions .ghost-btn {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        font-size: 12px;
+    }
+
+    .holding-list .holding-row:last-child .holding-row-details {
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+}
+
+/* 账户管理 panel heads on phones, like the returns page: the description sits inline after the title
+   (one ellipsized line). The trend period chips span the next row as an even grid with the compact
+   chart/list switch on their right. */
+
+@media (max-width: 720px) {
+    .asset-data-view .management-panel .split-head {
+        padding: 12px 14px 8px;
+    }
+
+    .account-trend-panel .split-head > div:first-child,
+    .asset-holdings-panel .split-head > div:first-child,
+    .table-panel .split-head > div:first-child {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        min-width: 0;
+    }
+
+    .account-trend-panel .panel-head h2,
+    .asset-holdings-panel .panel-head h2,
+    .table-panel .panel-head h2 {
+        display: flex;
+        flex: 0 1 auto;
+        gap: 6px;
+        align-items: center;
+        min-width: 0;
+        font-size: 17px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .asset-data-view .management-panel .title-account-badge {
+        min-width: 0;
+        max-width: 34vw;
+        margin-left: 0;
+        overflow: hidden;
+        font-size: 12px !important;
+        text-overflow: ellipsis;
+        vertical-align: 0;
+    }
+
+    /* The trend and record descriptions repeat what the badge and controls already say, so phones drop
+       them; the holdings line stays because it carries the stale-price count. */
+    .account-trend-panel .panel-head p,
+    .table-panel .panel-head p {
+        display: none;
+    }
+
+    .account-trend-panel .title-account-badge,
+    .table-panel .title-account-badge {
+        max-width: none !important;
+    }
+
+    .asset-holdings-panel .panel-head p {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Row 1: title, description, and the chart/list switch; row 2: the seven period chips. */
+    .account-trend-panel .split-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .account-trend-panel .split-head > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    
+
+    .account-trend-panel .account-trend-period-switch {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 2px;
+        padding: 3px;
+        overflow: visible;
+        border-radius: 14px;
+    }
+
+    .account-trend-panel .account-trend-period-switch .period-chip {
+        min-width: 0;
+        min-height: 30px;
+        padding: 4px 0;
+        border-color: transparent;
+        background: transparent;
+    }
+
+    .account-trend-panel .account-trend-period-switch .period-chip.active {
+        background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 34%),
+        linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    }
+
+    
+
+    
+
+    .account-trend-chart {
+        height: 240px;
+        margin: 2px 4px 10px;
+    }
+
+    .account-trend-list {
+        margin: 8px 10px 12px;
+    }
+
+    /* Holdings: summary figures directly under the head line; view switch and filters tighter. */
+    .asset-holdings-panel .split-head:has(.holding-summary:not(.hidden)) {
+        gap: 6px;
+    }
+
+    .holding-summary {
+        margin: 0;
+    }
+
+    .holding-toolbar {
+        gap: 8px;
+        margin: 8px 10px 0;
+    }
+
+    /* The toolbar sits in the head now: no body inset, so it lines up with the other head rows. */
+    #assetDataView .asset-holdings-panel > .accounts-section-head > .holding-toolbar {
+        margin: 0;
+    }
+
+    .holding-toolbar .holding-view-switch,
+    .management-panel .holding-toolbar .holding-view-switch {
+        padding: 3px;
+    }
+
+    .holding-toolbar .period-chip {
+        min-height: 30px;
+    }
+
+    .asset-holdings-panel .holding-toolbar .asset-tool-bar select {
+        min-height: 36px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+
+    /* Asset records: the table gives way to divided rows like the holdings list. */
+    .snapshot-table-wrap .snapshot-table {
+        display: none !important;
+    }
+
+    .management-panel .snapshot-table-wrap {
+        margin: 8px 10px 12px;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .snapshot-list {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
+        border-radius: var(--radius-lg);
+        background: var(--surface-color);
+    }
+
+    .snapshot-row + .snapshot-row {
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+    }
+
+    .snapshot-row-toggle {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 14px;
+        grid-template-areas:
+        "date value chevron"
+        "meta meta chevron";
+        gap: 2px 10px;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px 8px 12px;
+        border: 0;
+        border-radius: inherit;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .snapshot-row-toggle:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+    }
+
+    .snapshot-row.expanded .snapshot-row-toggle {
+        background: var(--primary-soft);
+    }
+
+    .snapshot-row-date {
+        display: flex;
+        grid-area: date;
+        gap: 6px;
+        align-items: center;
+        min-width: 0;
+        color: var(--heading-color);
+        font-size: 13px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .snapshot-row-date .snapshot-source-badge {
+        margin: 0;
+        padding: 0 5px;
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .snapshot-row-value {
+        grid-area: value;
+        color: var(--heading-color);
+        font-size: 14px;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .snapshot-row-meta {
+        display: flex;
+        grid-area: meta;
+        gap: 4px;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .snapshot-row-meta i {
+        font-style: normal;
+    }
+
+    .snapshot-row-note {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .snapshot-row-chevron {
+        grid-area: chevron;
+        color: var(--muted-text);
+        transition: transform 0.16s ease;
+    }
+
+    .snapshot-row.expanded .snapshot-row-chevron {
+        transform: rotate(90deg);
+    }
+
+    .snapshot-row-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 2px 12px 10px;
+        background: var(--primary-soft);
+    }
+
+    .snapshot-row-actions[hidden] {
+        display: none;
+    }
+
+    .snapshot-row-actions .ghost-btn {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        font-size: 12px;
+    }
+
+    .snapshot-list .snapshot-row:last-child .snapshot-row-actions {
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* Pager: the summary with previous/next on one line. */
+    .snapshot-table-footer {
+        padding: 8px 2px 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .list-pager,
+    .snapshot-table-footer .list-pager {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 2px 0;
+    }
+
+    .list-pager-actions {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .list-pager .list-pager-edge,
+    .list-pager .list-pager-number,
+    .list-pager .list-pager-gap {
+        display: none;
+    }
+
+    .list-pager .list-pager-page {
+        min-height: 32px;
+        padding: 0 12px;
+    }
+}
+
+/* ---- Phones (<=720px) ---- */
+
+@media (max-width: 720px) {
+    /* overflow: clip still rounds and clips the corners but, unlike hidden, keeps the period bar sticky. */
+    .workspace {
+        overflow: clip;
+    }
+
+    #analysisView.workspace-view.active {
+        gap: 12px;
+        padding-top: 0;
+    }
+
+    /* Period bar: sticks under the header and drives the whole view, one equal-width row of chips. */
+    .returns-period-bar {
+        position: sticky;
+        top: var(--pam-header-height, 0px);
+        z-index: 20;
+        display: block;
+        margin: 0 -12px;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+        background: var(--surface-elevated);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+    }
+
+    .returns-period-bar .period-switch {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 2px;
+        width: 100%;
+        padding: 3px;
+        border-radius: 12px;
+    }
+
+    .returns-period-bar .period-chip {
+        min-width: 0;
+        min-height: 32px;
+        padding: 4px 0;
+        border-color: transparent;
+        border-radius: 9px;
+        box-shadow: none;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .returns-period-bar .period-chip:not(.active) {
+        background: transparent;
+    }
+
+    .returns-period-bar .period-chip.active {
+        box-shadow: none;
+    }
+
+    /* Chart head: the title is a fold toggle with the full-screen button beside it. The description and the
+       in-head chips hide here; the sticky bar carries the period. */
+    #analysisView .returns-chart-section .returns-section-head {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    #analysisView .returns-chart-section:not(.is-fullscreen) .desktop-fold-title,
+    #analysisView .returns-chart-section:not(.is-fullscreen) .returns-chart-periods,
+    #analysisView .returns-chart-section .returns-desc {
+        display: none;
+    }
+
+    #analysisView .returns-chart-section .panel-collapse-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    #analysisView .returns-chart-section .chart-fullscreen-btn {
+        display: inline-grid;
+        flex: 0 0 auto;
+        grid-column: auto;
+        grid-row: auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    #analysisView .returns-chart-section.is-collapsed .chart-panel-body {
+        display: none;
+    }
+
+    /* Phone heads: one left-aligned row per section. The fold toggle (or the comparison title) takes the row and
+       the full-screen button sits at its right. Set on the head itself so the shared split-head rules cannot
+       centre or wrap it. */
+    #analysisView .returns-section .returns-section-head {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-start;
+        justify-items: start;
+        width: 100%;
+        padding: 0;
+        text-align: left;
+    }
+
+    #analysisView .returns-section .returns-section-head > * {
+        min-width: 0;
+        margin: 0;
+    }
+
+    #analysisView .returns-chart-section .returns-section-head > .panel-collapse-btn {
+        display: inline-flex;
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        width: auto;
+    }
+
+    #analysisView .returns-chart-section .returns-section-head > .chart-fullscreen-btn {
+        display: inline-grid;
+        flex: 0 0 auto;
+        margin-left: auto;
+    }
+
+    #analysisView .returns-comparison-section .returns-section-head > .desktop-fold-title {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: flex-start;
+        min-width: 0;
+        width: auto;
+        cursor: default;
+    }
+
+    #analysisView .returns-comparison-section .returns-section-head > .desktop-fold-title .desktop-fold-btn {
+        display: none;
+    }
+
+    #analysisView .returns-section .alloc-section-title {
+        font-size: 15px;
+        font-weight: 900;
+        line-height: 1.3;
+        text-align: left;
+    }
+
+    #analysisView .returns-chart-section .performance-chart {
+        height: 240px;
+        margin: 2px 4px 10px;
+    }
+
+    #analysisView #chartMessage:empty {
+        display: none;
+    }
+
+    /* Comparison: the ranking list replaces the table; the list names each account, so the description and the
+       period badge (the bar shows the period) are hidden. */
+    #analysisView .returns-comparison-section .returns-desc,
+    #analysisView .returns-comparison-section .title-period-badge {
+        display: none;
+    }
+
+    #analysisView .comparison-table-wrap {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #analysisView .comparison-table {
+        display: none;
+    }
+
+    .comparison-mobile {
+        display: grid;
+        gap: 8px;
+    }
+
+    .comparison-sort-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .comparison-sort-select {
+        display: flex;
+        flex: 1 1 auto;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+        min-height: 40px;
+        padding: 0 4px 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+    }
+
+    .comparison-sort-select > span {
+        flex: 0 0 auto;
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .comparison-sort-select select {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 4px 6px;
+        border: 0;
+        color: var(--heading-color);
+        background: transparent;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .comparison-sort-direction {
+        display: inline-flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        color: var(--primary-color);
+        background: var(--surface-color);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .comparison-sort-direction > span {
+        font-size: 14px;
+        line-height: 1;
+    }
+
+    /* Ranking: one bordered list like the 资产配置 class list, divided rows, details on tap. */
+    .cmp-list {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
+        border-radius: var(--radius-lg);
+        background: var(--surface-color);
+    }
+
+    .cmp-row + .cmp-row {
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+    }
+
+    .cmp-row-main {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr) 56px minmax(78px, auto);
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        min-height: 48px;
+        padding: 8px 12px;
+        border: 0;
+        color: inherit;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .cmp-row-main:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+    }
+
+    .cmp-row.invalid .cmp-row-main {
+        cursor: default;
+    }
+
+    .cmp-row-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .cmp-row-name,
+    .cmp-row-figures {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .cmp-row-name strong {
+        overflow: hidden;
+        color: var(--heading-color);
+        font-size: 14px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cmp-row-name small,
+    .cmp-row-figures small {
+        color: var(--muted-text);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-row-figures {
+        justify-items: end;
+    }
+
+    .cmp-row-figures strong {
+        color: var(--heading-color);
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-row-figures small.positive {
+        color: var(--positive-color);
+    }
+
+    .cmp-row-figures small.negative {
+        color: var(--negative-color);
+    }
+
+    .cmp-row-bar {
+        position: relative;
+        display: block;
+        height: 12px;
+        background: linear-gradient(var(--border-strong), var(--border-strong)) center / 1px 12px no-repeat;
+    }
+
+    .cmp-row-bar i {
+        position: absolute;
+        top: 3px;
+        min-width: 2px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--muted-text);
+    }
+
+    .cmp-row-bar i.positive {
+        background: var(--positive-color);
+    }
+
+    .cmp-row-bar i.negative {
+        background: var(--negative-color);
+    }
+
+    .cmp-row-expand {
+        display: block;
+        padding: 0 12px 10px 30px;
+    }
+
+    .cmp-row-expand[hidden] {
+        display: none;
+    }
+
+    .cmp-row-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+        margin: 0;
+    }
+
+    .cmp-row-details dt {
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .cmp-row-details dd {
+        margin: 0;
+        color: var(--heading-color);
+        font-size: 13px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-row-foot {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        color: var(--muted-text);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-row-goto {
+        flex: 0 0 auto;
+        min-height: 32px;
+        padding: 0 2px;
+        border: 0;
+        color: var(--primary-color);
+        background: none;
+        font-size: 12px;
+        font-weight: 850;
+        cursor: pointer;
+    }
+
+    .cmp-row-goto::after {
+        content: " \203A";
+    }
+
+    /* Account 管理 shares the chart's phone fold toggle; its state and accent bar live here. */
+    .panel-collapse-btn {
+        display: inline-flex;
+        flex: 1 1 auto;
+        gap: 6px;
+        align-items: center;
+        min-width: 0;
+        min-height: 36px;
+        padding: 0;
+        border: 0;
+        color: var(--heading-color);
+        background: none;
+        font-size: 15px;
+        font-weight: 900;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .panel-collapse-btn svg {
+        flex: 0 0 auto;
+        color: var(--muted-text);
+        transition: transform 0.16s ease;
+    }
+
+    .panel-collapse-btn[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+    }
+
+    .panel-collapse-btn:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    .panel-collapse-btn::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 7px;
+        height: 18px;
+        margin-right: 2px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
+    }
+
+    .chart-panel-body .chart-message:empty {
+        display: none;
+    }
+
+    /* Account trend: its period chips sit in a phone head, so they keep the shared 7-column row. */
+    .account-trend-panel .period-chip {
+        font-size: 12px;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Same specificity as the rule above plus one attribute, so amounts stay a step bolder. */
+    input[type="number"]:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+        font-weight: 700 !important;
+    }
+
+    .holding-summary dt,
+    .holding-row-details dt {
+        font-size: 11px;
+    }
+}
+
+/* 账户管理 on phones (<=720px). The account bar sticks under the header like the returns view's period bar
+   and picks the account for the whole view, so the trend, holdings, and record heads drop their account badge.
+   The trend and record panels fold under their titles like the returns chart. Desktop is unchanged. */
+
+@media (max-width: 720px) {
+#assetDataView.workspace-view.active {
+        padding-top: 0;
+    }
+
+/* Few accounts share the bar evenly; more scroll sideways. */
+
+
+
+
+
+
+.asset-data-view .management-panel .title-account-badge {
+        display: none !important;
+    }
+/* Holdings: no filter-count line and no success notices; errors still show. */
+.asset-holdings-panel .panel-head p,
+#holdingMessage:not(.error) {
+        display: none;
+    }
+/* Fold toggles carry the same accent bar as the panel titles. */
+.panel-collapse-btn::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 7px;
+        height: 18px;
+        margin-right: 2px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
+    }
+/* Same head as the returns chart toggle: one row, title toggle left. */
+.asset-data-view .account-trend-panel .split-head,
+.asset-data-view .table-panel .split-head {
+        padding: 8px 14px;
+    }
+.asset-data-view .table-panel .split-head {
+        flex-direction: row;
+        align-items: center;
+    }
+.account-trend-panel .split-head > div:first-child,
+.table-panel .split-head > div:first-child {
+        display: none;
+    }
+.account-trend-panel .panel-collapse-btn {
+        grid-column: 1;
+        grid-row: 1;
+    }
+.account-trend-panel.is-collapsed .chart-message,
+.account-trend-panel.is-collapsed .account-trend-chart,
+.account-trend-panel.is-collapsed .account-trend-list,
+.table-panel.is-collapsed .snapshot-table-wrap {
+        display: none;
+    }
+.account-trend-panel.is-collapsed .split-head,
+.table-panel.is-collapsed .split-head {
+        border-bottom: 0;
+    }
+/* The returns comparison already follows the sticky period bar, so its head drops the period badge. */
+}
+
+/* ==========================================================================
+   Phone type scale (<=720px). One scale for every phone screen, set last so it wins over the per-panel sizes
+   above. Figures lead and labels step back by colour, not weight; weights stay within what Inter loads
+   (400-700), so nothing is synthesized. Figures use tabular numerals so columns align. Desktop is unchanged.
+   Display 19/700 · Title 16/700 · Figure 15/700 · Body 14/400-600 · Control 13/600 · Caption 12/500.
+   Form fields keep the 16px iOS anti-zoom rule above.
+   ========================================================================== */
+
+@media (max-width: 720px) {
+.app-shell,
+.asset-dialog {
+        --type-display: 19px;
+        --type-title: 16px;
+        --type-figure: 15px;
+        --type-body: 14px;
+        --type-control: 13px;
+        --type-caption: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+/* Page title in the header. */
+html body .app-shell .brand-copy h1 {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+/* Title: every panel title, fold toggle, and dialog title. */
+html body .app-shell .panel h2,
+html body .app-shell .panel-collapse-btn,
+html body .app-shell .panel-collapse-btn > span,
+html body .asset-dialog .asset-dialog-header h2 {
+        font-size: var(--type-title);
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0;
+    }
+/* Section heads inside a panel or dialog, one step under a title. */
+html body .app-shell .alloc-section-title,
+html body .asset-dialog .form-card-head h3 {
+        font-size: var(--type-figure);
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+/* Badges beside titles. */
+html body .app-shell .title-account-badge,
+html body .app-shell .title-period-badge {
+        font-size: var(--type-caption) !important;
+        font-weight: 600 !important;
+    }
+/* Body: descriptions, notices, footnotes, empty states, dialog copy. */
+html body .app-shell .panel p,
+html body .app-shell .alloc-notice p,
+html body .app-shell .alloc-footnote,
+html body .app-shell .alloc-target-prompt p,
+html body .app-shell .empty-state,
+html body .app-shell .form-message,
+html body .app-shell .chart-message,
+html body .asset-dialog p {
+        font-size: var(--type-body);
+        font-weight: 400;
+        line-height: 1.5;
+    }
+html body .app-shell .alloc-notice p strong {
+        font-weight: 600;
+    }
+/* Display: the hero row and the allocation headline stats. The three-figure hero rows share one line, so
+       their size follows the card width (cqi): about 16px on a 360px phone, up to 19px. That keeps a 7-digit
+       total whole at 360px; the card is a size container, so long figures can never widen the page. The
+       ellipsis stays only as a last resort. */
+html body .app-shell .alloc-stats dd strong {
+        font-size: var(--type-display);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: 0;
+    }
+
+
+
+/* Figure: row names and primary figures, holdings summary values. */
+html body .app-shell .cmp-row-name strong,
+html body .app-shell .cmp-row-figures strong,
+html body .app-shell .holding-row-name strong,
+html body .app-shell .holding-row-figures strong,
+html body .app-shell .snapshot-row-value,
+html body .app-shell .alloc-class-name,
+html body .app-shell .alloc-class-figures strong,
+html body .app-shell .holding-summary dd {
+        font-size: var(--type-figure);
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+html body .app-shell .cmp-row-figures strong span {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+/* Secondary figures in expanded rows and tables. */
+html body .app-shell .cmp-row-details dd,
+html body .app-shell .cmp-row-details dd span,
+html body .app-shell .holding-row-details dd,
+html body .app-shell .alloc-table td,
+html body .app-shell .alloc-table tbody th,
+html body .app-shell .alloc-cell,
+html body .app-shell .account-trend-table td,
+html body .app-shell .snapshot-row-date {
+        font-size: var(--type-body);
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+html body .app-shell .alloc-table td.alloc-muted,
+html body .app-shell .snapshot-row-date {
+        font-weight: 500;
+    }
+/* Caption: labels, row sub-lines, dates, secondary amounts. Muted colour carries the hierarchy. */
+html body .app-shell .alloc-stats dt,
+html body .app-shell .holding-summary dt,
+html body .app-shell .cmp-row-details dt,
+html body .app-shell .holding-row-details dt,
+html body .app-shell .alloc-table thead th,
+html body .app-shell .account-trend-table th,
+html body .app-shell .cmp-row-name small,
+html body .app-shell .cmp-row-figures small,
+html body .app-shell .cmp-row-foot,
+html body .app-shell .cmp-row-foot span,
+html body .app-shell .holding-row-name small,
+html body .app-shell .holding-row-figures small,
+html body .app-shell .snapshot-row-meta,
+html body .app-shell .snapshot-row-note,
+html body .app-shell .alloc-class-name small,
+html body .app-shell .alloc-class-figures small,
+html body .app-shell .alloc-notice-names,
+html body .app-shell .alloc-notice-names small,
+html body .app-shell .list-pager,
+html body .app-shell .list-pager > span,
+html body .app-shell .comparison-sort-select > span,
+html body .asset-dialog .form-guide,
+html body .asset-dialog small {
+        font-size: var(--type-caption) !important;
+        font-weight: 500 !important;
+        letter-spacing: 0;
+    }
+html body .app-shell .alloc-stats dt,
+html body .app-shell .holding-summary dt,
+html body .app-shell .cmp-row-details dt,
+html body .app-shell .holding-row-details dt,
+html body .app-shell .alloc-table thead th,
+html body .app-shell .account-trend-table th {
+        color: var(--muted-text);
+    }
+/* Signed secondary amounts keep their rise/fall colour and a step more weight. */
+html body .app-shell .cmp-row-foot .positive,
+html body .app-shell .cmp-row-foot .negative,
+html body .app-shell .cmp-row-figures small.positive,
+html body .app-shell .cmp-row-figures small.negative,
+html body .app-shell .holding-row-figures small.positive,
+html body .app-shell .holding-row-figures small.negative {
+        font-weight: 600 !important;
+    }
+/* Control: chips, tabs, sort controls, action buttons, menus. */
+html body .app-shell .period-chip,
+html body .app-shell .module-tab,
+html body .app-shell .comparison-sort-direction,
+html body .app-shell .ghost-btn,
+html body .app-shell .ghost-btn span,
+html body .app-shell .cmp-row-goto,
+html body .app-shell .header-action-menu button,
+html body .app-shell .header-action-menu button span,
+html body .app-shell .account-card-menu button,
+html body .app-shell .list-pager button,
+html body .app-shell .context-action,
+html body .asset-dialog .primary-btn,
+html body .asset-dialog .ghost-btn {
+        font-size: var(--type-control) !important;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+    }
+html body .app-shell .period-chip.active,
+html body .app-shell .module-tab.active {
+        font-weight: 700 !important;
+    }
+/* Form labels, step numbers, and the eyebrow in dialogs. */
+html body .asset-dialog label > span,
+html body .asset-dialog .form-card-head > span,
+html body .asset-dialog .dialog-eyebrow {
+        font-size: var(--type-caption) !important;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+    }
+}
+
+/* ==========================================================================
+   Phone surfaces (<=720px), aligned with the Backtest tool and the desktop surfaces above. Set last so it wins
+   over the layered glass, gradient, and inset-highlight treatments in the phone blocks above. Layout,
+   interaction (sticky bars, bottom tabs, folds, full screen), the phone type scale, and data colours are
+   unchanged. The page is a flat background; panels are one surface each; the header, sticky bars, and bottom
+   tabs are solid so content scrolling under them stays legible without blur; selection is a tint, not a
+   gradient. Desktop is not affected.
+   ========================================================================== */
+
+@media (max-width: 720px) {
+body {
+        background: var(--background-color) !important;
+    }
+body::before,
+html body .app-shell .workspace::before,
+html body .app-shell .module-tabs::before,
+html body .app-shell .panel h2::before,
+html body .app-shell .context-action::after,
+html body .app-shell .panel-collapse-btn::before,
+html body .app-shell .holding-table tr::before,
+html body .asset-dialog .asset-dialog-header h2::before {
+        content: none !important;
+        display: none !important;
+    }
+/* ---- Header, sticky bars, bottom tabs: solid, one hairline ---- */
+html body .app-shell .global-header,
+html body .app-shell .returns-period-bar {
+        background: var(--surface-color) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+html body .app-shell .module-tabs {
+        background: var(--surface-color) !important;
+        box-shadow: 0 -1px 0 var(--border-color), 0 -8px 20px -16px rgb(15 23 42 / 0.3) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+html body .app-shell .global-header .brand-mark {
+        border: 0;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--chart-series-1), var(--primary-color)) !important;
+        box-shadow: none !important;
+    }
+/* Bottom tabs: the active tab is a tint with primary text, like the desktop segmented control. */
+html body .app-shell .module-tab {
+        border: 0;
+        border-radius: var(--radius-md);
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+html body .app-shell .module-tab.active {
+        color: var(--primary-color) !important;
+        background: var(--primary-soft) !important;
+    }
+/* ---- Workspace: the page itself, not a card around the panels ---- */
+html body .app-shell .workspace {
+        border: 0;
+        border-radius: 0;
+        background: none !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+/* The view keeps no side padding: the 12px shell gutter is the page margin, and the sticky bars bleed
+       past it to the screen edge. */
+html body .app-shell .workspace-view.active {
+        padding-right: 0;
+        padding-left: 0;
+    }
+html body .app-shell .returns-period-bar {
+        border-bottom: 1px solid var(--border-color);
+    }
+/* ---- Panels: one surface each ---- */
+html body .app-shell .panel,
+html body .app-shell .management-panel {
+        border: 1px solid var(--border-color) !important;
+        border-radius: var(--radius-lg) !important;
+        background: var(--surface-color) !important;
+        box-shadow: var(--shadow-sm) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+/* Full screen fills the viewport edge to edge, as before. */
+html body .app-shell .chart-panel.is-fullscreen {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+html body .app-shell .management-panel .panel-head,
+html body .app-shell .panel-head {
+        background: none !important;
+    }
+html body .app-shell .alloc-stats > div {
+        border: 1px solid var(--border-color);
+        background: var(--surface-muted) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+/* ---- Tables and lists: flat boxes with a muted head row ---- */
+html body .app-shell th {
+        background-image: none !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+html body .app-shell thead th {
+        background-color: var(--surface-muted) !important;
+    }
+/* ---- Controls: flat, bordered, no shadow ---- */
+html body .app-shell .icon-btn,
+html body .app-shell .context-action,
+html body .app-shell .ghost-btn,
+html body .app-shell .mini-btn,
+html body .app-shell select,
+html body .app-shell .panel-collapse-btn,
+html body .app-shell .cloud-sync-status {
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+html body .app-shell .icon-btn,
+html body .app-shell .ghost-btn,
+html body .app-shell .mini-btn,
+html body .app-shell .panel select {
+        background-color: var(--surface-color) !important;
+    }
+html body .app-shell .panel-collapse-btn {
+        background-color: transparent !important;
+    }
+html body .app-shell .privacy-toggle[aria-pressed="true"] {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft) !important;
+    }
+/* Segmented switches (period bar, account bar, chart and holdings view switches): a muted track, and the
+       selected segment is a white tile with primary text instead of a gradient. */
+html body .app-shell .period-switch {
+        border: 1px solid var(--border-color);
+        background: var(--surface-muted) !important;
+        box-shadow: none !important;
+    }
+html body .app-shell .period-chip {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+/* The holdings filter row is a plain row of selects, not a framed box. */
+html body .app-shell .asset-tool-bar {
+        padding: 0;
+        border: 0;
+        background: none !important;
+        box-shadow: none !important;
+    }
+html body .app-shell .period-chip.active {
+        color: var(--primary-color) !important;
+        border-color: var(--border-color) !important;
+        background: var(--surface-color) !important;
+        box-shadow: var(--shadow-sm) !important;
+    }
+/* Small marks: flat tint instead of gradient tiles. */
+html body .app-shell .holding-asset-mark {
+        border: 0;
+        color: var(--primary-color);
+        background: var(--primary-soft) !important;
+        box-shadow: none !important;
+    }
+/* Floating add button and its menu: solid primary, flat menu items. */
+html body .app-shell .account-floating-toggle {
+        background: var(--primary-color) !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+/* Floating menu items: white tiles with primary text and a border, replacing the white-on-gradient tiles. */
+html body .app-shell .account-context-actions .context-action {
+        border: 1px solid var(--border-color) !important;
+        color: var(--primary-color) !important;
+        background: var(--surface-color) !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+html body .app-shell .account-context-actions .context-action:hover:not(:disabled) {
+        transform: none;
+        border-color: var(--primary-color) !important;
+        background: var(--primary-soft) !important;
+    }
+html body .app-shell .account-context-actions .context-action::after {
+        content: none !important;
+    }
+html body .app-shell .primary-btn,
+html body .asset-dialog .primary-btn {
+        background: var(--primary-color) !important;
+        box-shadow: none !important;
+    }
+[data-theme="dark"] body .app-shell .primary-btn,
+[data-theme="dark"] body .asset-dialog .primary-btn,
+[data-theme="dark"] body .app-shell .account-floating-toggle {
+        color: #0b0d1f;
+    }
+/* ---- Dialogs and the header menu: one surface ---- */
+html body .asset-dialog,
+html body .app-message-card,
+html body .app-shell .header-action-menu {
+        background: var(--surface-color) !important;
+        box-shadow: var(--shadow-md) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+html body .asset-dialog .asset-dialog-header,
+html body .asset-dialog .asset-dialog-body,
+html body .asset-dialog .form-card,
+html body .asset-dialog .form-card-head,
+html body .asset-dialog input,
+html body .asset-dialog select,
+html body .asset-dialog textarea {
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+html body .asset-dialog .dialog-eyebrow {
+        display: inline-block;
+        width: fit-content;
+        padding: 1px 8px;
+        border-radius: 999px;
+    }
+}
+
+/* ---- Phone summaries: the 资产配置 stat-card grid ----
+   The returns hero and the 账户管理 summary used divided rows. They now use the same bordered cards as
+   资产配置 and 风险敞口 (.alloc-stats): the total spans the first row, the other two share the next.
+   The figure size still follows the card width (cqi), so a 7-digit total stays whole at 360px. */
+
+@media (max-width: 720px) {
+
+
+
+
+
+}
+
+/* ---- Account list: one panel, not a panel inside a panel ----
+   The account strip now sits under its own 账户列表 panel head (generate and refresh live there), so the
+   inner strip drops its border, gradient, and padding and only holds the cards. */
+
+@media (max-width: 720px) {
+
+}
+
+/* ---- Phones ----
+   The summary hero is the one phone summary. The four overview cards stay hidden on phones, as main.css
+   intends; without this they show beside the hero with cut-off figures. The account summary and the card
+   list keep main.css's phone layout, and only spacing and table margins tighten here. */
+
+@media (max-width: 720px) {
+
+
+
+}
+
+/* ---- Phone ----
+   The head stacks: title, then the account chips on a full row. The chips stay in reach while the page
+   scrolls, so the head sticks under the header. The action row wraps beneath the summary tiles. */
+
+@media (max-width: 720px) {
+    #assetDataView.workspace-view.active {
+        padding-top: 0;
+    }
+
+    #assetDataView .accounts-panel .accounts-head {
+        gap: 10px;
+        padding: 12px 12px 10px;
+    }
+
+    #assetDataView .accounts-title {
+        flex: 1 1 100%;
+    }
+
+    /* Only the chips stick under the header; the title and batch actions scroll away with the page. */
+    html body .app-shell #assetDataView .account-switch {
+        position: sticky;
+        top: var(--pam-header-height, 0px);
+        z-index: 20;
+        flex: 1 1 100%;
+        width: 100%;
+        margin: 0 -12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+        background: var(--surface-elevated);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+    }
+
+    /* Phones: 生成, 刷新 and the ... menu leave the head. Their actions stay in the floating + menu
+       (生成快照, 刷新行情, the add items, and the rename/delete items). */
+    #assetDataView .accounts-panel .accounts-head .alloc-head-actions {
+        display: none;
+    }
+
+    #assetDataView .accounts-content {
+        gap: 14px;
+        padding: 12px 10px 16px;
+    }
+
+    #assetDataView .alloc-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    /* Phone section heads: the fold toggle (or the title) takes the first row, tools take a full second row. */
+    #assetDataView .accounts-section-head {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    #assetDataView .accounts-section-head > * {
+        min-width: 0;
+    }
+
+    #assetDataView .accounts-section-tools {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    /* The chip bar names the account, so section titles drop the account badge. */
+    #assetDataView .accounts-section .title-account-badge {
+        display: none;
+    }
+
+    /* The trend and records descriptions repeat the controls and the account chip, so phones drop them (they moved
+       into the head). The holdings line stays: it carries the stale-price count. It sits inline after the title,
+       one ellipsized line, as the phone holdings head did before. */
+    #assetDataView #accountTrendPanel > .accounts-section-head > .accounts-desc,
+    #assetDataView #assetRecordPanel > .accounts-section-head > .accounts-desc {
+        display: none;
+    }
+
+    #assetDataView .asset-holdings-panel > .accounts-section-head > .accounts-desc {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Trend and records fold from their toggle alone; the desktop title that duplicates it is hidden. */
+    #assetDataView #accountTrendPanel .desktop-fold-title,
+    #assetDataView #assetRecordPanel .desktop-fold-title {
+        display: none;
+    }
+
+    #assetDataView #accountTrendPanel .panel-collapse-btn,
+    #assetDataView #assetRecordPanel .panel-collapse-btn {
+        flex: 1 1 auto;
+    }
+
+    /* Trend: period chips and the curve/list switch sit under the toggle as full-width rows. */
+    #assetDataView #accountTrendPanel .accounts-section-tools {
+        display: grid;
+        gap: 6px;
+    }
+
+    #assetDataView .account-trend-period-switch {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 2px;
+        width: 100%;
+    }
+
+    #assetDataView .account-trend-view-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2px;
+        width: 100%;
+    }
+}
