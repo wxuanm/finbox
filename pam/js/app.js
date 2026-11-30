@@ -616,7 +616,7 @@ function bindEvents() {
     window.addEventListener('resize', resizeSnapshotTable, { passive: true });
     window.addEventListener('resize', keepAccountFloatingActionsInView, { passive: true });
     window.addEventListener('resize', syncStickyHeaderOffset, { passive: true });
-    window.addEventListener('scroll', syncReturnsHeadStuck, { passive: true });
+    window.addEventListener('scroll', syncPinnedPanelHeads, { passive: true });
 }
 
 // Phones fold the returns chart, the account trend, and the asset records under their titles; CSS ignores the
@@ -692,15 +692,26 @@ function syncStickyHeaderOffset() {
     document.documentElement.style.setProperty('--pam-header-height', `${height}px`);
 }
 
-// Once the 账户收益 head is pinned under the header, its description folds away and only the title and
-// period chips stay. CSS applies the fold on phones only; this flag follows the head's position on scroll.
-function syncReturnsHeadStuck() {
-    const panel = document.querySelector('#analysisView .returns-panel');
-    const head = panel?.querySelector(':scope > .panel-head');
-    if (!panel || !head) return;
+// On phones the panel heads of 账户收益, 账户管理, 资产配置 and 风险敞口 pin under the header. Once pinned, the
+// description folds away and the title and controls stay. CSS applies the fold on phones only; this flag follows
+// each head's position on scroll and is cleared for panels that are not on screen.
+function syncPinnedPanelHeads() {
+    const panels = [
+        '#analysisView .returns-panel',
+        '#assetDataView .accounts-panel',
+        '#allocationView .allocation-panel',
+        '#riskView .risk-panel'
+    ];
     const header = document.querySelector('.app-shell > .global-header');
     const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-    panel.classList.toggle('is-head-stuck', head.getBoundingClientRect().top <= headerBottom + 0.5);
+    panels.forEach(selector => {
+        const panel = document.querySelector(selector);
+        const head = panel?.querySelector(':scope > .panel-head');
+        if (!panel || !head) return;
+        const onScreen = head.offsetParent !== null;
+        const stuck = onScreen && head.getBoundingClientRect().top <= headerBottom + 0.5;
+        panel.classList.toggle('is-head-stuck', stuck);
+    });
 }
 
 function bindAccountFloatingActions() {
@@ -859,7 +870,7 @@ function renderApp() {
     renderRiskPanel(currentRiskMetrics(holdingsMetrics.allRows));
     renderCloudSyncStatus();
     syncStickyHeaderOffset();
-    syncReturnsHeadStuck();
+    syncPinnedPanelHeads();
 }
 
 function renderAppAndKeepSelectedAccountInView(behavior = 'smooth') {

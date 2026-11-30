@@ -1003,7 +1003,8 @@
     }
 
     .allocation-panel .alloc-head-actions {
-        margin-left: auto;
+        width: 100%;
+        justify-content: space-between;
     }
 
     .alloc-content {
@@ -1674,13 +1675,19 @@
         padding-top: 0;
     }
 
-    /* 账户收益 head (title, description, period chips) stays pinned under the header while the panel scrolls.
-       The panel must not clip, or sticky has no scroll container to stick in. */
-    #analysisView .returns-panel {
+    /* The panel heads of 账户收益, 账户管理, 资产配置 and 风险敞口 stay pinned under the header while their panel
+       scrolls. A panel must not clip, or sticky has no scroll container to stick in. */
+    #analysisView .returns-panel,
+    #assetDataView .accounts-panel,
+    #allocationView .allocation-panel,
+    #riskView .risk-panel {
         overflow: visible;
     }
 
-    html body .app-shell #analysisView .returns-panel > .panel-head {
+    html body .app-shell #analysisView .returns-panel > .panel-head,
+    html body .app-shell #assetDataView .accounts-panel > .panel-head,
+    html body .app-shell #allocationView .allocation-panel > .panel-head,
+    html body .app-shell #riskView .risk-panel > .panel-head {
         position: sticky;
         top: var(--pam-header-height, 0px);
         z-index: 20;
@@ -1697,9 +1704,12 @@
         width: 100%;
     }
 
-    /* Once the head is pinned, the description folds away; the title and period chips stay. app.js sets
+    /* Once a head is pinned, its description folds away; the title and controls stay. app.js sets
        .is-head-stuck from the scroll position. */
-    #analysisView .returns-panel.is-head-stuck > .panel-head p {
+    #analysisView .returns-panel.is-head-stuck > .panel-head p,
+    #assetDataView .accounts-panel.is-head-stuck > .panel-head p,
+    #allocationView .allocation-panel.is-head-stuck > .panel-head p,
+    #riskView .risk-panel.is-head-stuck > .panel-head p {
         display: none;
     }
 
@@ -2677,19 +2687,10 @@ html body .asset-dialog .dialog-eyebrow {
         flex: 1 1 100%;
     }
 
-    /* Only the chips stick under the header; the title and batch actions scroll away with the page. */
+    /* The account chips sit in the pinned head (see above), so the switch no longer sticks on its own. */
     html body .app-shell #assetDataView .account-switch {
-        position: sticky;
-        top: var(--pam-header-height, 0px);
-        z-index: 20;
         flex: 1 1 100%;
         width: 100%;
-        margin: 0 -12px;
-        padding: 8px 12px;
-        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-        background: var(--surface-elevated);
-        -webkit-backdrop-filter: blur(18px);
-        backdrop-filter: blur(18px);
     }
 
     /* Phones: 生成, 刷新 and the ... menu leave the head. Their actions stay in the floating + menu
