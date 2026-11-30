@@ -4930,10 +4930,6 @@ html.chart-fullscreen-open .returns-panel {
 
 /* ---- Shared page surface ---- */
 
-#analysisView .returns-period-bar {
-    margin-bottom: 14px;
-}
-
 /* 账户管理 (Accounts), laid out like 资产配置 and 风险敞口.
 
    One .management-panel: its head holds the title, the account switch (chips), and the batch actions; its

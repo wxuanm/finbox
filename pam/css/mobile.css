@@ -1688,13 +1688,10 @@
         border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
-    /* Period bar: sits in the 账户收益 head under the description, one equal-width row of chips. The shared rule
-       that hides it on desktop and its bottom margin are reset here. */
+    /* Period bar: sits in the 账户收益 head under the description, one equal-width row of chips. Shown here;
+       the shared rule hides it on desktop. */
     #analysisView .returns-period-bar {
         display: block;
-        width: 100%;
-        margin: 0;
-        padding: 0;
     }
 
     .returns-period-bar .period-switch {
