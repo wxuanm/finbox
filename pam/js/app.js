@@ -693,7 +693,7 @@ function syncStickyHeaderOffset() {
 }
 
 // On phones the panel heads of 账户收益, 账户管理, 资产配置 and 风险敞口 pin under the header. Once pinned, the
-// description folds away and the title and controls stay. CSS applies the fold on phones only; this flag follows
+// title and description fold away and only the controls stay. CSS applies the fold on phones only; this flag follows
 // each head's position on scroll and is cleared for panels that are not on screen.
 function syncPinnedPanelHeads() {
     const panels = [

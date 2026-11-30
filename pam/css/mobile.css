@@ -1704,12 +1704,12 @@
         width: 100%;
     }
 
-    /* Once a head is pinned, its description folds away; the title and controls stay. app.js sets
-       .is-head-stuck from the scroll position. */
-    #analysisView .returns-panel.is-head-stuck > .panel-head p,
-    #assetDataView .accounts-panel.is-head-stuck > .panel-head p,
-    #allocationView .allocation-panel.is-head-stuck > .panel-head p,
-    #riskView .risk-panel.is-head-stuck > .panel-head p {
+    /* Once a head is pinned, its title block (title and description) folds away; only the controls stay.
+       app.js sets .is-head-stuck from the scroll position. */
+    #analysisView .returns-panel.is-head-stuck > .panel-head > :first-child,
+    #assetDataView .accounts-panel.is-head-stuck > .panel-head > :first-child,
+    #allocationView .allocation-panel.is-head-stuck > .panel-head > :first-child,
+    #riskView .risk-panel.is-head-stuck > .panel-head > :first-child {
         display: none;
     }
 
@@ -2687,10 +2687,48 @@ html body .asset-dialog .dialog-eyebrow {
         flex: 1 1 100%;
     }
 
-    /* The account chips sit in the pinned head (see above), so the switch no longer sticks on its own. */
+    /* The account chips sit in the pinned head (see above), so the switch no longer sticks on its own.
+       The switch matches the 账户收益 period bar's segmented track and selected tile, but the chips keep their
+       natural width and the row scrolls sideways, so long account names are never cut short. */
     html body .app-shell #assetDataView .account-switch {
+        display: flex;
         flex: 1 1 100%;
+        flex-wrap: nowrap;
+        gap: 2px;
         width: 100%;
+        padding: 3px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--surface-muted);
+        box-shadow: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    html body .app-shell #assetDataView .account-switch::-webkit-scrollbar {
+        display: none;
+    }
+
+    html body .app-shell #assetDataView .account-chip {
+        flex: 0 0 auto;
+        min-height: 32px;
+        padding: 4px 12px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        color: var(--muted-text);
+        background: transparent;
+        box-shadow: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    html body .app-shell #assetDataView .account-chip.active {
+        color: var(--primary-color);
+        border-color: var(--border-color);
+        background: var(--surface-color);
+        box-shadow: var(--shadow-sm);
+        font-weight: 700;
     }
 
     /* Phones: 生成, 刷新 and the ... menu leave the head. Their actions stay in the floating + menu
