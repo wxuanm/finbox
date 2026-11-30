@@ -110,6 +110,27 @@
     left: auto;
 }
 
+/* Desktop: the ... summary is drawn like 刷新 (a ghost button): the same 36px square, control type, radius,
+   text colour, and primary hover. Phones keep the menu's own look. */
+@media (min-width: 721px) {
+    html body .app-shell #assetDataView .accounts-panel .accounts-head .account-head-menu summary {
+        width: var(--d-control-md);
+        height: var(--d-control-md);
+        min-width: var(--d-control-md);
+        min-height: var(--d-control-md);
+        border-radius: var(--d-control-radius);
+        color: var(--text-color);
+        font-size: var(--d-control);
+        font-weight: 600;
+    }
+
+    html body .app-shell #assetDataView .accounts-panel .accounts-head .account-head-menu summary:hover {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+}
+
 /* The selected account's rename/delete menu: a bordered summary that opens a small list. */
 html body .app-shell #assetDataView .account-card-menu {
     position: relative;
@@ -407,15 +428,10 @@ html body .app-shell #assetDataView .account-card-menu > div button:hover {
         backdrop-filter: blur(18px);
     }
 
+    /* Phones: 生成, 刷新 and the ... menu leave the head. Their actions stay in the floating + menu
+       (生成快照, 刷新行情, the add items, and the rename/delete items). */
     #assetDataView .accounts-panel .accounts-head .alloc-head-actions {
-        width: 100%;
-        justify-content: stretch;
-    }
-
-    #assetDataView .accounts-panel .accounts-head .alloc-head-action {
-        flex: 1 1 0;
-        justify-content: center;
-        min-width: 0;
+        display: none;
     }
 
     #assetDataView .accounts-content {
@@ -426,11 +442,6 @@ html body .app-shell #assetDataView .account-card-menu > div button:hover {
     #assetDataView .alloc-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-    }
-
-    /* Phones: the menu is the header's last action, a 36px square beside 刷新 (see the header rules). */
-    #assetDataView .accounts-panel .accounts-head .account-head-menu {
-        flex: 0 0 auto;
     }
 
     /* Phone section heads: the fold toggle (or the title) takes the first row, tools take a full second row. */
