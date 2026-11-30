@@ -997,6 +997,16 @@
 }
 
 @media (max-width: 720px) {
+    /* Each panel is a grid item of its view. Its default min-width (auto) is its widest nowrap content, so a row of
+       account chips would widen the panel past the phone and the workspace would clip it. Let it shrink, so the
+       chip rows scroll inside their own frame. */
+    #analysisView .returns-panel,
+    #assetDataView .accounts-panel,
+    #allocationView .allocation-panel,
+    #riskView .risk-panel {
+        min-width: 0;
+    }
+
     .allocation-panel .split-head {
         flex-wrap: wrap;
         align-items: center;
