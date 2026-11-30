@@ -108,13 +108,20 @@ function renderPeriodChips() {
     }).join('');
 }
 
+// Icons for the chart and list views. The text label stays as the accessible name and the hover title.
+const ACCOUNT_TREND_VIEW_ICONS = {
+    chart: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    list: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>'
+};
+
 function renderViewSwitch(ready) {
     const wrap = document.getElementById('accountTrendViewSwitch');
     if (!wrap) return;
     wrap.classList.toggle('hidden', !ready);
     wrap.innerHTML = ACCOUNT_TREND_VIEWS.map(([key, label]) => {
         const active = state.accountTrendView === key;
-        return `<button class="period-chip${active ? ' active' : ''}" type="button" data-account-trend-view="${key}" aria-pressed="${active}">${t(label)}</button>`;
+        const name = t(label);
+        return `<button class="period-chip account-trend-view-chip${active ? ' active' : ''}" type="button" data-account-trend-view="${key}" aria-pressed="${active}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${ACCOUNT_TREND_VIEW_ICONS[key]}</button>`;
     }).join('');
 }
 

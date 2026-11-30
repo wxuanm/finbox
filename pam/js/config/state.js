@@ -15,9 +15,12 @@ export const state = {
     returnsChartOpen: false,
     // Desktop folds (above 720px): keys of folded panels, separate from the phone fold state.
     desktopFolded: [],
-    // Phones can fold the 账户管理 trend and record panels under their titles; both start open.
+    // Phones can fold the 账户管理 trend and record panels under their titles; all start open.
     accountTrendOpen: true,
     assetRecordOpen: true,
+    // Phones can fold 账户收益's account comparison and 账户管理's holdings under their titles; both start open.
+    comparisonOpen: true,
+    holdingsOpen: true,
     comparisonSortKey: 'periodReturn',
     comparisonSortOrder: -1,
     holdingFilters: { accountId: 'all', assetClass: 'all', market: 'all' },

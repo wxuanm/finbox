@@ -2862,23 +2862,93 @@ html body .asset-dialog .dialog-eyebrow {
         flex: 1 1 auto;
     }
 
-    /* Trend: period chips and the curve/list switch sit under the toggle as full-width rows. */
+    /* Trend: the period chips and the curve/list icons share one row under the toggle. The period chips take the
+       free width; the icons sit at their right. The whole row hides with the body when the trend is folded. */
     #assetDataView #accountTrendPanel .accounts-section-tools {
-        display: grid;
-        gap: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
     }
 
+    #assetDataView #accountTrendPanel.is-collapsed .accounts-section-tools {
+        display: none;
+    }
+
+    /* The period chips keep their natural width and scroll sideways inside their track, so the icons on the right
+       stay in place and no chip is squeezed. */
     #assetDataView .account-trend-period-switch {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        display: flex;
+        flex: 1 1 0;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
         gap: 2px;
-        width: 100%;
+        min-width: 0;
+        width: auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    #assetDataView .account-trend-period-switch::-webkit-scrollbar {
+        display: none;
+    }
+
+    #assetDataView .account-trend-period-switch .period-chip {
+        flex: 0 0 auto;
+        min-width: 0;
+        min-height: 30px;
+        padding: 4px 10px;
+        white-space: nowrap;
     }
 
     #assetDataView .account-trend-view-switch {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex: 0 0 auto;
         gap: 2px;
-        width: 100%;
+        width: auto;
+    }
+
+    #assetDataView .account-trend-view-chip {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+    }
+}
+
+/* ---- Phone folds: 账户收益's account comparison and 账户管理's holdings ----
+   Each title is the fold toggle (panel-collapse-btn beside the title). Folded, only the title stays; the body,
+   and for holdings the summary, toolbar, and description, hide with it. The desktop chevron beside the title
+   duplicates the phone toggle, so the phone hides it. Desktop is unchanged. */
+@media (max-width: 720px) {
+    #returnsComparisonPanel.is-collapsed > #comparisonBody,
+    #holdingsPanel.is-collapsed > #holdingsBody,
+    #holdingsPanel.is-collapsed > .accounts-section-head > .holding-summary,
+    #holdingsPanel.is-collapsed > .accounts-section-head > .holding-toolbar,
+    #holdingsPanel.is-collapsed > .accounts-section-head > .accounts-desc {
+        display: none;
+    }
+
+    /* The phone toggle is the only title: the desktop title (heading and chevron) hides on phones. The 账户收益
+       head has its own phone display rule for the title, so this one is written with the same app-shell prefix to win. */
+    html body .app-shell #returnsComparisonPanel .returns-section-head > .desktop-fold-title,
+    html body .app-shell #holdingsPanel .accounts-section-head > .desktop-fold-title {
+        display: none !important;
+    }
+
+    #returnsComparisonPanel > .returns-section-head > .panel-collapse-btn,
+    #holdingsPanel > .accounts-section-head > .panel-collapse-btn {
+        display: inline-flex;
+    }
+}
+
+@media (min-width: 721px) {
+    #returnsComparisonPanel > .returns-section-head > .panel-collapse-btn,
+    #holdingsPanel > .accounts-section-head > .panel-collapse-btn {
+        display: none;
     }
 }

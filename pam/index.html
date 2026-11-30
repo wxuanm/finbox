@@ -184,10 +184,14 @@
                             </div>
                         </section>
 
-                        <section class="alloc-section returns-section returns-comparison-section">
+                        <section id="returnsComparisonPanel" class="alloc-section returns-section returns-comparison-section">
                             <div class="returns-section-head split-head">
                                 <div class="desktop-fold-title"><h3 class="alloc-section-title" data-i18n="comparisonTitle">账户对比 <span id="comparisonPeriodLabel" class="title-period-badge"></span></h3><button class="desktop-fold-btn" type="button" data-desktop-fold="comparison" aria-controls="comparisonBody" aria-expanded="true"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
                                 <p class="returns-desc" data-i18n="comparisonDesc">点击指标排序，点击账户列高亮走势图。</p>
+                                <button id="comparisonCollapseBtn" class="panel-collapse-btn" type="button" aria-controls="comparisonBody" aria-expanded="true">
+                                    <span data-i18n="comparisonTitle">账户对比</span>
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
                             </div>
                             <div id="comparisonBody" class="desktop-fold-body">
                                 <div id="accountComparison" class="comparison-table-wrap" aria-live="polite"></div>
@@ -258,11 +262,15 @@
                             </div>
                         </section>
 
-                        <section class="alloc-section accounts-section asset-holdings-panel">
+                        <section id="holdingsPanel" class="alloc-section accounts-section asset-holdings-panel">
                             <div class="accounts-section-head">
                                 <div class="desktop-fold-title"><h3 class="alloc-section-title"><span data-i18n="holdingsLabel">持仓明细</span> <span id="holdingAccountBadge" class="title-account-badge"></span></h3><button class="desktop-fold-btn" type="button" data-desktop-fold="holdings" aria-controls="holdingsBody" aria-expanded="true"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
                                 <dl id="holdingSummary" class="holding-summary hidden" aria-live="polite"></dl>
                                 <p id="holdingContext" class="accounts-desc" data-i18n="holdingsDesc">当前账户的持仓、市值占比和持仓盈亏。</p>
+                                <button id="holdingsCollapseBtn" class="panel-collapse-btn" type="button" aria-controls="holdingsBody" aria-expanded="true">
+                                    <span data-i18n="holdingsLabel">持仓明细</span>
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
                                 <div class="holding-toolbar">
                                     <div id="holdingViewSwitch" class="period-switch holding-view-switch hidden" role="group" data-i18n-aria-label="holdingViewLabel" aria-label="持仓展示方式"></div>
                                     <div class="asset-tool-bar">

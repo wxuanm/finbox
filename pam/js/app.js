@@ -116,6 +116,8 @@ async function initializeWorkspace(user) {
     state.desktopFolded = normalizeDesktopFolded(preferences);
     state.accountTrendOpen = preferences.accountTrendOpen !== false;
     state.assetRecordOpen = preferences.assetRecordOpen !== false;
+    state.comparisonOpen = preferences.comparisonOpen !== false;
+    state.holdingsOpen = preferences.holdingsOpen !== false;
     state.currentLang = normalizeLang(preferences.currentLang);
     state.holdingFilters = preferences.holdingFilters || state.holdingFilters;
     state.holdingSortKey = preferences.holdingSortKey || state.holdingSortKey;
@@ -548,6 +550,17 @@ function bindEvents() {
         persistPreferences();
         renderApp();
     });
+    // Phone folds for 账户收益's comparison and 账户管理's holdings; the body is always rendered, so only the class changes.
+    document.getElementById('comparisonCollapseBtn')?.addEventListener('click', () => {
+        state.comparisonOpen = !state.comparisonOpen;
+        persistPreferences();
+        renderPanelCollapses();
+    });
+    document.getElementById('holdingsCollapseBtn')?.addEventListener('click', () => {
+        state.holdingsOpen = !state.holdingsOpen;
+        persistPreferences();
+        renderPanelCollapses();
+    });
     document.getElementById('assetRecordCollapseBtn')?.addEventListener('click', () => {
         state.assetRecordOpen = !state.assetRecordOpen;
         persistPreferences();
@@ -636,6 +649,8 @@ function renderPanelCollapses() {
     renderPanelCollapse('performanceChartPanel', 'chartCollapseBtn', Boolean(state.returnsChartOpen), 'chartExpand', 'chartCollapse');
     renderPanelCollapse('accountTrendPanel', 'accountTrendCollapseBtn', state.accountTrendOpen !== false, 'accountTrendExpand', 'accountTrendCollapse');
     renderPanelCollapse('assetRecordPanel', 'assetRecordCollapseBtn', state.assetRecordOpen !== false, 'assetRecordExpand', 'assetRecordCollapse');
+    renderPanelCollapse('returnsComparisonPanel', 'comparisonCollapseBtn', state.comparisonOpen !== false, 'comparisonExpand', 'comparisonCollapse');
+    renderPanelCollapse('holdingsPanel', 'holdingsCollapseBtn', state.holdingsOpen !== false, 'holdingsExpand', 'holdingsCollapse');
 }
 
 // Desktop folds (above 720px). Each key's panel takes .is-desktop-folded, which CSS applies above 720px only, so
@@ -1672,6 +1687,8 @@ function applyImportedData(data) {
     state.desktopFolded = normalizeDesktopFolded(data.preferences);
     state.accountTrendOpen = data.preferences.accountTrendOpen !== false;
     state.assetRecordOpen = data.preferences.assetRecordOpen !== false;
+    state.comparisonOpen = data.preferences.comparisonOpen !== false;
+    state.holdingsOpen = data.preferences.holdingsOpen !== false;
     state.currentLang = normalizeLang(data.preferences.currentLang || state.currentLang);
     state.holdingFilters = data.preferences.holdingFilters || { accountId: 'all', assetClass: 'all', market: 'all' };
     state.holdingSortKey = data.preferences.holdingSortKey || 'marketValue';
@@ -2384,6 +2401,8 @@ function getCurrentPreferences() {
         desktopFolded: state.desktopFolded,
         accountTrendOpen: state.accountTrendOpen,
         assetRecordOpen: state.assetRecordOpen,
+        comparisonOpen: state.comparisonOpen,
+        holdingsOpen: state.holdingsOpen,
         currentLang: state.currentLang
     };
 }
@@ -2416,6 +2435,8 @@ function applyCloudData(data) {
     state.desktopFolded = normalizeDesktopFolded(preferences);
     state.accountTrendOpen = preferences.accountTrendOpen !== false;
     state.assetRecordOpen = preferences.assetRecordOpen !== false;
+    state.comparisonOpen = preferences.comparisonOpen !== false;
+    state.holdingsOpen = preferences.holdingsOpen !== false;
     state.currentLang = normalizeLang(preferences.currentLang);
     state.holdingFilters = preferences.holdingFilters || { accountId: 'all', assetClass: 'all', market: 'all' };
     state.holdingSortKey = preferences.holdingSortKey || 'marketValue';
