@@ -699,8 +699,9 @@
 .management-panel {
         border-radius: 20px;
     }
+/* Head text sits on the same 10px side inset as the content rows below it, so titles line up with the cards. */
 .management-panel .panel-head {
-        padding: 16px 15px 12px;
+        padding: 16px 10px 12px;
     }
 .comparison-table-wrap,
 .management-panel .holding-table-wrap {
@@ -2714,10 +2715,10 @@ html body .asset-dialog .dialog-eyebrow {
         padding-top: 0;
     }
 
-    /* Same head inset and title spacing as the other phone panel heads (16px 15px 12px). */
+    /* Same head inset and title spacing as the other phone panel heads, with the same 10px side inset as the rows. */
     #assetDataView .accounts-panel .accounts-head {
         gap: 12px;
-        padding: 16px 15px 12px;
+        padding: 16px 10px 12px;
     }
 
     #assetDataView .accounts-title {
