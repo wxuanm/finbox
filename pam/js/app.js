@@ -405,15 +405,6 @@ function bindEvents() {
     });
     document.getElementById('addAccountToolbarBtn')?.addEventListener('click', openAccountDialog);
     document.getElementById('addSnapshotBtn')?.addEventListener('click', () => openSnapshotForAccount(state.selectedAccountId));
-    // Section-head actions on the 账户管理 panel: same handlers as the floating menu, without reusing its IDs.
-    document.querySelectorAll('[data-account-action]').forEach(button => {
-        button.addEventListener('click', () => {
-            const action = button.dataset.accountAction;
-            if (action === 'add-account') openAccountDialog();
-            if (action === 'add-snapshot') openSnapshotForAccount(state.selectedAccountId);
-            if (action === 'add-holding') openHoldingForAccount(state.selectedAccountId);
-        });
-    });
     document.querySelectorAll('[data-dialog-close]').forEach(button => {
         button.addEventListener('click', () => {
             if (button.dataset.dialogClose === 'account') {

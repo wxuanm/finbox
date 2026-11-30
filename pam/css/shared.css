@@ -5039,14 +5039,6 @@ html.chart-fullscreen-open .returns-panel {
     align-items: center;
 }
 
-#assetDataView .accounts-panel .accounts-head .account-head-menu {
-    display: block;
-}
-
-#assetDataView .accounts-panel .accounts-head .account-head-menu > div {
-    right: 0;
-    left: auto;
-}
 
 /* The phone ... menu beside the account chips. It only shows on phones (see mobile.css). */
 

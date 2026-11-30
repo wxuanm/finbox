@@ -221,22 +221,18 @@
                             </details>
                         </div>
                         <div class="alloc-head-actions">
-                            <button id="generateSnapshotsBtn" class="ghost-btn alloc-head-action" type="button" data-i18n-title="generateSnapshotsTitle" title="为全部账户生成快照" aria-label="为全部账户生成快照">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round"/><path d="M17 14v6M14 17h6" stroke-linecap="round"/></svg><span data-i18n="generate">生成</span>
+                            <button id="generateSnapshotsBtn" class="ghost-btn alloc-head-action alloc-head-icon" type="button" data-i18n-title="generateSnapshotsTitle" title="为全部账户生成快照" aria-label="为全部账户生成快照">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke-linecap="round"/><path d="M17 14v6M14 17h6" stroke-linecap="round"/></svg>
                             </button>
-                            <button id="refreshQuotesBtn" class="ghost-btn alloc-head-action" type="button" data-i18n-title="refreshQuotesTitle" title="刷新全部账户行情" aria-label="刷新全部账户行情">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v5h5M4 13a8 8 0 0 0 14.9 4M20 20v-5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="refresh">刷新</span>
+                            <button id="refreshQuotesBtn" class="ghost-btn alloc-head-action alloc-head-icon" type="button" data-i18n-title="refreshQuotesTitle" title="刷新全部账户行情" aria-label="刷新全部账户行情">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v5h5M4 13a8 8 0 0 0 14.9 4M20 20v-5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </button>
-                            <details id="accountMenu" class="account-card-menu account-head-menu">
-                                <summary data-i18n-aria-label="accountMenu" aria-label="账户菜单">...</summary>
-                                <div>
-                                    <button type="button" data-account-action="add-account" data-i18n="addAccount">新增账户</button>
-                                    <button type="button" data-account-action="add-snapshot" data-i18n="addSnapshot">新增快照</button>
-                                    <button type="button" data-account-action="add-holding" data-i18n="addHolding">新增持仓</button>
-                                    <button id="accountRenameBtn" type="button" data-i18n="renameAccount">修改名称</button>
-                                    <button id="accountDeleteBtn" type="button" data-i18n="deleteAccount">删除账户</button>
-                                </div>
-                            </details>
+                            <button id="accountRenameBtn" class="ghost-btn alloc-head-action alloc-head-icon" type="button" data-i18n-title="renameAccount" title="修改名称" aria-label="修改名称" hidden>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke-linecap="round"/></svg>
+                            </button>
+                            <button id="accountDeleteBtn" class="ghost-btn alloc-head-action alloc-head-icon" type="button" data-i18n-title="deleteAccount" title="删除账户" aria-label="删除账户" hidden>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
                         </div>
                     </div>
                     <div id="accountsContent" class="alloc-content accounts-content" aria-live="polite">

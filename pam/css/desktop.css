@@ -804,22 +804,21 @@ html body .asset-dialog .dialog-eyebrow {
 
 }
 
-/* Desktop: the ... summary is drawn like 刷新 (a ghost button): the same 36px square, control type, radius,
-   text colour, and primary hover. Phones keep the menu's own look. */
+/* Desktop: the account-head icon buttons (生成, 刷新, 修改名称, 删除账户) are square ghost buttons of one size. */
 
 @media (min-width: 721px) {
-    html body .app-shell #assetDataView .accounts-panel .accounts-head .account-head-menu summary {
+    html body .app-shell #assetDataView .accounts-panel .accounts-head .alloc-head-icon {
+        display: inline-grid;
+        place-items: center;
         width: var(--d-control-md);
         height: var(--d-control-md);
         min-width: var(--d-control-md);
         min-height: var(--d-control-md);
+        padding: 0;
         border-radius: var(--d-control-radius);
-        color: var(--text-color);
-        font-size: var(--d-control);
-        font-weight: 600;
     }
 
-    html body .app-shell #assetDataView .accounts-panel .accounts-head .account-head-menu summary:hover {
+    html body .app-shell #assetDataView .accounts-panel .accounts-head .alloc-head-icon:hover:not(:disabled) {
         color: var(--primary-color);
         border-color: var(--primary-color);
         transform: translateY(-2px);

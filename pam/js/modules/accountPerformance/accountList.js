@@ -82,13 +82,10 @@ function calculateAnnualizedReturn(metric) {
 // account. The bar and menu are hidden while there are no accounts.
 export function renderAccountList() {
     const wrap = document.getElementById("accountSwitchBar");
-    const menu = document.getElementById("accountMenu");
     const hasAccounts = state.accounts.length > 0;
-    // The chip list is empty with no accounts, so it hides. The menu stays: 新增账户 in it must work with no accounts.
-    // Only the rename and delete items need a selected account.
+    // The chip list is empty with no accounts, so it hides. Rename and delete need a selected account, so they hide
+    // too. The desktop pair sits beside 刷新; the phone pair lives in the ... menu beside the chips.
     if (wrap) wrap.hidden = !hasAccounts;
-    if (menu) menu.open = false;
-    // The same rename and delete items appear in the desktop ... menu and in the phone ... menu beside the chips.
     ["accountRenameBtn", "accountDeleteBtn", "accountMobileRenameBtn", "accountMobileDeleteBtn"].forEach(id => {
         document.getElementById(id)?.toggleAttribute("hidden", !hasAccounts);
     });
