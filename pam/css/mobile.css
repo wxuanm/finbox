@@ -1688,10 +1688,19 @@
         border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
-    /* Period bar: sits in the 账户收益 head under the description, one equal-width row of chips. Shown here;
-       the shared rule hides it on desktop. */
+    /* Period bar: sits in the 账户收益 head under the title, one equal-width row of chips. It stretches to the
+       head's width (split-head aligns children to the start, which would shrink it). Shown here; the shared
+       rule hides it on desktop. */
     #analysisView .returns-period-bar {
         display: block;
+        align-self: stretch;
+        width: 100%;
+    }
+
+    /* Once the head is pinned, the description folds away; the title and period chips stay. app.js sets
+       .is-head-stuck from the scroll position. */
+    #analysisView .returns-panel.is-head-stuck > .panel-head p {
+        display: none;
     }
 
     .returns-period-bar .period-switch {
@@ -1723,7 +1732,7 @@
     }
 
     /* Chart head: the title is a fold toggle with the full-screen button beside it. The description and the
-       in-head chips hide here; the sticky bar carries the period. */
+       in-head chips hide here; the 账户收益 head carries the period. */
     #analysisView .returns-chart-section .returns-section-head {
         flex-wrap: nowrap;
         justify-content: space-between;

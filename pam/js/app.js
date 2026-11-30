@@ -616,6 +616,7 @@ function bindEvents() {
     window.addEventListener('resize', resizeSnapshotTable, { passive: true });
     window.addEventListener('resize', keepAccountFloatingActionsInView, { passive: true });
     window.addEventListener('resize', syncStickyHeaderOffset, { passive: true });
+    window.addEventListener('scroll', syncReturnsHeadStuck, { passive: true });
 }
 
 // Phones fold the returns chart, the account trend, and the asset records under their titles; CSS ignores the
@@ -684,11 +685,22 @@ function renderReturnsChartCollapse() {
     renderPanelCollapse('performanceChartPanel', 'chartCollapseBtn', Boolean(state.returnsChartOpen), 'chartExpand', 'chartCollapse');
 }
 
-// The returns view's period bar sticks just below the phone header, whose height depends on the safe area.
+// The returns view's panel head sticks just below the phone header, whose height depends on the safe area.
 function syncStickyHeaderOffset() {
     const header = document.querySelector('.app-shell > .global-header');
     const height = header ? Math.round(header.getBoundingClientRect().height) : 0;
     document.documentElement.style.setProperty('--pam-header-height', `${height}px`);
+}
+
+// Once the 账户收益 head is pinned under the header, its description folds away and only the title and
+// period chips stay. CSS applies the fold on phones only; this flag follows the head's position on scroll.
+function syncReturnsHeadStuck() {
+    const panel = document.querySelector('#analysisView .returns-panel');
+    const head = panel?.querySelector(':scope > .panel-head');
+    if (!panel || !head) return;
+    const header = document.querySelector('.app-shell > .global-header');
+    const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+    panel.classList.toggle('is-head-stuck', head.getBoundingClientRect().top <= headerBottom + 0.5);
 }
 
 function bindAccountFloatingActions() {
@@ -847,6 +859,7 @@ function renderApp() {
     renderRiskPanel(currentRiskMetrics(holdingsMetrics.allRows));
     renderCloudSyncStatus();
     syncStickyHeaderOffset();
+    syncReturnsHeadStuck();
 }
 
 function renderAppAndKeepSelectedAccountInView(behavior = 'smooth') {
