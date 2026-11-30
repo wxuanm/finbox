@@ -1004,9 +1004,10 @@
         min-width: 0;
     }
 
+    /* Title block flush left like the other panel heads; centring it pushed the title right. */
     .allocation-panel .split-head {
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
     }
 
     .allocation-panel .alloc-head-actions {
@@ -1073,9 +1074,10 @@
 }
 
 @media (max-width: 720px) {
+    /* Title block flush left like the other panel heads; centring it pushed the title right. */
     .risk-panel .split-head {
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
     }
 
     /* One row: the account chips take the free width and scroll sideways; the Limits button sits at their right
@@ -2712,13 +2714,18 @@ html body .asset-dialog .dialog-eyebrow {
         padding-top: 0;
     }
 
+    /* Same head inset and title spacing as the other phone panel heads (16px 15px 12px). */
     #assetDataView .accounts-panel .accounts-head {
-        gap: 10px;
-        padding: 12px 12px 10px;
+        gap: 12px;
+        padding: 16px 15px 12px;
     }
 
     #assetDataView .accounts-title {
         flex: 1 1 100%;
+    }
+
+    #assetDataView .accounts-title p {
+        margin-top: 6px;
     }
 
     /* The account chips and the phone ... menu share one row. The chips take the free width and scroll sideways,
