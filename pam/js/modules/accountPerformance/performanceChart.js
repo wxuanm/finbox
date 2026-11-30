@@ -42,7 +42,7 @@ const COMPACT_LAYOUT_QUERY = '(max-width: 720px)';
 const CHART_GRID_TOP_COMPACT = 28;
 const CHART_GRID_BOTTOM_COMPACT = 32;
 
-// The chart head's switch serves desktop and full screen; phones use the sticky bar at the top of the view.
+// The chart head's switch serves desktop and full screen; phones use the bar in the 账户收益 panel head.
 const PERIOD_SWITCH_IDS = ['periodSwitch', 'returnsPeriodSwitch'];
 
 export function renderPeriodSwitch() {

@@ -1664,7 +1664,7 @@
 /* ---- Phones (<=720px) ---- */
 
 @media (max-width: 720px) {
-    /* overflow: clip still rounds and clips the corners but, unlike hidden, keeps the period bar sticky. */
+    /* overflow: clip still rounds and clips the corners but, unlike hidden, keeps the sticky account switch working. */
     .workspace {
         overflow: clip;
     }
@@ -1674,18 +1674,27 @@
         padding-top: 0;
     }
 
-    /* Period bar: sticks under the header and drives the whole view, one equal-width row of chips. */
-    .returns-period-bar {
+    /* 账户收益 head (title, description, period chips) stays pinned under the header while the panel scrolls.
+       The panel must not clip, or sticky has no scroll container to stick in. */
+    #analysisView .returns-panel {
+        overflow: visible;
+    }
+
+    html body .app-shell #analysisView .returns-panel > .panel-head {
         position: sticky;
         top: var(--pam-header-height, 0px);
         z-index: 20;
+        background: var(--surface-color) !important;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    /* Period bar: sits in the 账户收益 head under the description, one equal-width row of chips. The shared rule
+       that hides it on desktop and its bottom margin are reset here. */
+    #analysisView .returns-period-bar {
         display: block;
-        margin: 0 -12px;
-        padding: 10px 12px 8px;
-        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-        background: var(--surface-elevated);
-        -webkit-backdrop-filter: blur(18px);
-        backdrop-filter: blur(18px);
+        width: 100%;
+        margin: 0;
+        padding: 0;
     }
 
     .returns-period-bar .period-switch {
@@ -2416,8 +2425,7 @@ html body .asset-dialog .asset-dialog-header h2::before {
         display: none !important;
     }
 /* ---- Header, sticky bars, bottom tabs: solid, one hairline ---- */
-html body .app-shell .global-header,
-html body .app-shell .returns-period-bar {
+html body .app-shell .global-header {
         background: var(--surface-color) !important;
         box-shadow: none !important;
         -webkit-backdrop-filter: none !important;
@@ -2460,9 +2468,6 @@ html body .app-shell .workspace {
 html body .app-shell .workspace-view.active {
         padding-right: 0;
         padding-left: 0;
-    }
-html body .app-shell .returns-period-bar {
-        border-bottom: 1px solid var(--border-color);
     }
 /* ---- Panels: one surface each ---- */
 html body .app-shell .panel,
