@@ -28,6 +28,7 @@ let quoteRefreshInProgress = false;
 let snapshotGenerationInProgress = false;
 let pendingSnapshotGeneration = null;
 let pendingConfirmAction = null;
+let pendingConfirmText = '';
 let appMessageTimer = null;
 let cloudSyncStatus = { code: 'connecting', detail: '', pending: 0 };
 let pendingCloudMigration = null;
@@ -435,6 +436,7 @@ function bindEvents() {
     document.getElementById('snapshotGenerateCancelBtn')?.addEventListener('click', closeSnapshotGenerateDialog);
     document.querySelector('[data-snapshot-generate-close]')?.addEventListener('click', closeSnapshotGenerateDialog);
     document.getElementById('confirmDialogConfirmBtn')?.addEventListener('click', runPendingConfirmAction);
+    document.getElementById('confirmDialogInput')?.addEventListener('input', updateConfirmDialogGate);
     document.querySelectorAll('[data-confirm-cancel]').forEach(button => button.addEventListener('click', closeConfirmDialog));
     document.getElementById('confirmDialog')?.addEventListener('cancel', event => {
         event.preventDefault();
@@ -1342,6 +1344,9 @@ function deleteAccount(accountId) {
         message: t('deleteAccountMessage', { name: account.name }),
         detail: t('deleteAccountDetail', { snapshots: count, holdings: holdingCount }),
         confirmLabel: t('deleteAccount'),
+        danger: true,
+        requireText: account.name,
+        requireTextLabel: t('deleteAccountTypeName', { name: account.name }),
         onConfirm: () => deleteAccountNow(accountId)
     });
 }
@@ -1451,6 +1456,7 @@ function deleteSnapshot(snapshotId) {
         message: t('deleteSnapshotMessage', { date: snapshot.date }),
         detail: '',
         confirmLabel: t('deleteSnapshotConfirm'),
+        danger: true,
         onConfirm: () => deleteSnapshotNow(snapshotId)
     });
 }
@@ -1849,6 +1855,7 @@ function deleteHolding(holdingId) {
         message: t('deleteHoldingMessage', { name: holding.name, identifier }),
         detail: t('deleteHoldingDetail'),
         confirmLabel: t('deleteHoldingConfirm'),
+        danger: true,
         onConfirm: () => deleteHoldingNow(holdingId)
     });
 }
@@ -2304,7 +2311,7 @@ function syncSelectedHoldingFilter() {
     state.holdingFilters = { ...state.holdingFilters, accountId: selected };
 }
 
-function showConfirmDialog({ eyebrow = 'Confirm', title = t('confirmTitle'), description = t('confirmDesc'), message = t('confirmMessage'), detail = '', confirmLabel = t('confirm'), onConfirm }) {
+function showConfirmDialog({ eyebrow = 'Confirm', title = t('confirmTitle'), description = t('confirmDesc'), message = t('confirmMessage'), detail = '', confirmLabel = t('confirm'), danger = false, requireText = '', requireTextLabel = '', onConfirm }) {
     const dialog = document.getElementById('confirmDialog');
     if (!dialog || typeof onConfirm !== 'function') return;
 
@@ -2317,18 +2324,38 @@ function showConfirmDialog({ eyebrow = 'Confirm', title = t('confirmTitle'), des
     detailEl.classList.toggle('hidden', !detail);
     const confirmBtn = document.getElementById('confirmDialogConfirmBtn');
     confirmBtn.textContent = confirmLabel;
+    confirmBtn.classList.toggle('danger-btn', danger);
+    pendingConfirmText = requireText ? String(requireText).trim() : '';
+    document.getElementById('confirmDialogInputWrap').classList.toggle('hidden', !pendingConfirmText);
+    document.getElementById('confirmDialogInputLabel').textContent = requireTextLabel;
+    document.getElementById('confirmDialogInput').value = '';
     pendingConfirmAction = onConfirm;
+    updateConfirmDialogGate();
 
     if (!dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal();
     } else if (!dialog.open) {
         dialog.setAttribute('open', '');
     }
-    requestAnimationFrame(() => confirmBtn.focus());
+    // Dangerous dialogs start on Cancel so a stray Enter does not delete; typed confirmations start in the input.
+    const cancelBtn = dialog.querySelector('.confirm-dialog-actions [data-confirm-cancel]');
+    const focusTarget = pendingConfirmText ? document.getElementById('confirmDialogInput') : (danger ? cancelBtn : confirmBtn);
+    requestAnimationFrame(() => focusTarget?.focus());
+}
+
+// Enables the confirm button only when a typed confirmation matches exactly (after trimming).
+function updateConfirmDialogGate() {
+    const confirmBtn = document.getElementById('confirmDialogConfirmBtn');
+    const input = document.getElementById('confirmDialogInput');
+    if (!confirmBtn || !input) return;
+    confirmBtn.disabled = Boolean(pendingConfirmText) && input.value.trim() !== pendingConfirmText;
 }
 
 function closeConfirmDialog() {
     pendingConfirmAction = null;
+    pendingConfirmText = '';
+    const input = document.getElementById('confirmDialogInput');
+    if (input) input.value = '';
     const dialog = document.getElementById('confirmDialog');
     if (!dialog?.open) return;
     if (typeof dialog.close === 'function') {
@@ -2340,6 +2367,7 @@ function closeConfirmDialog() {
 
 function runPendingConfirmAction() {
     const action = pendingConfirmAction;
+    if (pendingConfirmText && document.getElementById('confirmDialogInput')?.value.trim() !== pendingConfirmText) return;
     closeConfirmDialog();
     if (typeof action === 'function') action();
 }

@@ -15,6 +15,7 @@
     --negative-color: #059669;
     --negative-bg: rgba(5, 150, 105, 0.1);
     --warning-color: #f59e0b;
+    --danger-color: #dc2626;
     /* Account trend series: no red/green hues, which are reserved for rise/fall. */
     --chart-series-1: #2a78d6;
     --chart-series-2: #c08000;
@@ -54,6 +55,7 @@
     --negative-color: #34d399;
     --negative-bg: rgba(52, 211, 153, 0.14);
     --warning-color: #fbbf24;
+    --danger-color: #dc2626;
     --chart-series-1: #3987e5;
     --chart-series-2: #c98500;
     --chart-series-3: #d55181;
@@ -1455,6 +1457,31 @@ button:disabled {
 
 .confirm-dialog-actions {
     margin-top: 14px;
+}
+
+.confirm-dialog-input {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    color: var(--muted-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Dangerous confirm button. Desktop and mobile dialog rules force the primary gradient with !important, so this
+   rule needs !important as well and a longer selector to win. */
+html body .asset-dialog .primary-btn.danger-btn {
+    color: #ffffff !important;
+    background: var(--danger-color) !important;
+    box-shadow: none !important;
+}
+
+html body .asset-dialog .primary-btn.danger-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger-color) 86%, #000) !important;
+}
+
+html body .asset-dialog .primary-btn.danger-btn:disabled {
+    opacity: 0.45;
 }
 
 .asset-tool-bar {

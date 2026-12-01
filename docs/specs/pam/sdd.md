@@ -409,7 +409,7 @@ Daily auto snapshots run without a browser. A minimal Cron Worker (`workers/pam-
 - `/pam/` opens an independent PAM page.
 - PAM does not import or depend on `fundmonitor` business modules.
 - Users can create, rename, and delete accounts.
-- Deleting an account requires confirmation and removes its snapshots.
+- Deleting an account requires confirmation, including typing the account name exactly (after trimming), and removes its snapshots and holdings.
 - Users can add, edit, and delete snapshots.
 - Historical snapshots can be switched by account inside the snapshot table panel.
 - The snapshot table pages newest-first records with the same pager as the account trend list. Wide screens pair two records per row in one table, split by a divider (20 per page); narrower screens show one record per row (10 per page). Phones keep it as one compact single-column table (date, total assets, net flow, actions; the note stays in the edit dialog) instead of per-record cards.

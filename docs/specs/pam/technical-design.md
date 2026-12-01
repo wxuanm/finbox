@@ -213,6 +213,8 @@ UI modules render into fixed DOM containers and expose bind functions through gl
 
 Destructive and overwrite actions use an in-app confirmation dialog rather than browser `confirm` prompts. This includes deleting accounts, snapshots, holdings, overwriting same-day snapshots, importing backup data, and adding demo data when existing records are present.
 
+Delete dialogs pass `danger: true`: the confirm button is red and Cancel takes initial focus, so a stray Enter does not delete. Account deletion also passes `requireText` (the account name); the confirm button stays disabled until the trimmed input matches exactly. `showConfirmDialog` and `updateConfirmDialogGate` in `pam/js/app.js` own this behaviour.
+
 ## Chart Design
 
 The performance chart uses ECharts from CDN. `pam/js/app.js` loads `echarts@5.6.0` from cdnjs first and falls back to unpkg if that source errors or does not finish within 10 seconds. If both fail, chart areas show a notice and account management keeps working.
