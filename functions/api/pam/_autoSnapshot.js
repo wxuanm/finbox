@@ -1,8 +1,8 @@
 // Scheduled "previous trading day" account snapshots, triggered by the pam-auto-snapshot Cron Worker.
 // Rules (docs/specs/pam/technical-design.md):
 // - D is the latest NAV date of the built-in reference funds; no weekend-only guessing.
-// - Only holdings-valued accounts: at least one CN/Fund holding with a symbol, and the latest snapshot
-//   is 'holdings' or 'auto' (or there is none yet).
+// - Only holdings-valued accounts: at least one CN/Fund holding with a symbol. The source of earlier
+//   snapshots (manual, holdings, auto) does not matter, so manual add/edit never stops generation.
 // - Append only: skip any account with a snapshot on or after D, and accounts created after D.
 // - Never update an existing snapshot. netFlow is 0; the user edits it afterwards when needed.
 // - Writes bump the owner revision so stale browsers cannot full-replace the new rows away.
@@ -21,7 +21,6 @@ const PHASES = new Set(['early', 'final']);
 const MAX_REFERENCE_AGE_DAYS = 10;
 const CHINA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const VALUATION_SOURCES = new Set(['holdings', 'auto']);
 
 export async function runAutoSnapshot(db, { phase }) {
   const startedAt = Date.now();
@@ -103,16 +102,10 @@ async function loadCandidates(db, date, summary) {
   const activeOwners = `SELECT 'user:' || id FROM pam_users WHERE status = 'active'`;
   const [accountsResult, holdingsResult] = await db.batch([
     db.prepare(`SELECT a.owner_id, a.id AS account_id, a.created_at, s.revision,
-        latest.source AS latest_source,
         EXISTS (SELECT 1 FROM pam_snapshots later
           WHERE later.owner_id = a.owner_id AND later.account_id = a.id AND later.snapshot_date >= ?) AS has_later
       FROM pam_accounts a
       JOIN pam_user_state s ON s.owner_id = a.owner_id
-      LEFT JOIN (
-        SELECT owner_id, account_id, source,
-          ROW_NUMBER() OVER (PARTITION BY owner_id, account_id ORDER BY snapshot_date DESC, id DESC) AS rn
-        FROM pam_snapshots
-      ) latest ON latest.owner_id = a.owner_id AND latest.account_id = a.id AND latest.rn = 1
       WHERE a.owner_id IN (${activeOwners})`).bind(date),
     db.prepare(`SELECT owner_id, id, account_id, symbol, market, quantity, current_price
       FROM pam_holdings WHERE owner_id IN (${activeOwners})`)
@@ -135,9 +128,7 @@ async function loadCandidates(db, date, summary) {
   const candidates = [];
   (accountsResult.results || []).forEach(row => {
     const holdings = (holdingsByOwner.get(row.owner_id) || []).filter(holding => holding.accountId === row.account_id);
-    const holdingsValued = holdings.some(isQuotableHolding)
-      && (row.latest_source === null || VALUATION_SOURCES.has(row.latest_source));
-    if (!holdingsValued) {
+    if (!holdings.some(isQuotableHolding)) {
       summary.skipped.notHoldingsValued += 1;
       return;
     }

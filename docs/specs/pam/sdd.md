@@ -398,7 +398,7 @@ Preferences include selected account, selected period, highlighted comparison ac
 Account performance data synchronizes through the session-authenticated `/api/pam/data` Pages Function. Username/password login is the default; a personal high-entropy access key remains the bootstrap and recovery path. Either successful method creates a D1-backed session in an HttpOnly cookie, and the server derives the row owner from that session. Holdings quote refresh and holdings-generated snapshots continue to use `/api/quotes` for supported A-share and fund prices.
 
 Daily auto snapshots run without a browser. A minimal Cron Worker (`workers/pam-auto-snapshot/`) calls the secret-protected `POST /api/pam/jobs/auto-snapshot` Pages Function at 07:30 and 09:30 Beijing time.
-- It applies to every active user's holdings-valued accounts: at least one A-share or fund holding with a symbol, and the latest snapshot was generated from holdings or by the job, or there is none yet. Purely manual accounts are skipped.
+- It applies to every active user's holdings-valued accounts: at least one A-share or fund holding with a symbol. Manual snapshot add or edit does not change this, so an account keeps receiving auto snapshots. Accounts without CN/Fund holdings are skipped.
 - It only adds the snapshot for the previous trading day D, taken from the reference-fund NAV date. It skips any account that already has a snapshot on or after D, never updates or deletes a snapshot, and does not backfill missed days.
 - Auto snapshots store `source: 'auto'`, `netFlow: 0`, and an empty note; the snapshot table shows a localized "自动 / Auto" badge, and users edit the net flow afterwards when there was a deposit or withdrawal.
 
