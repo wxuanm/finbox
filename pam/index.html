@@ -487,6 +487,28 @@
                         </div>
                     </div>
                 </dialog>
+
+                <dialog id="renameAccountDialog" class="asset-dialog narrow-dialog" aria-labelledby="renameAccountDialogTitle">
+                    <div class="asset-dialog-shell">
+                        <div class="asset-dialog-header">
+                            <div class="asset-dialog-heading">
+                                <span class="dialog-eyebrow" data-i18n="accountEyebrow">Account Setup</span>
+                                <h2 id="renameAccountDialogTitle" data-i18n="renameAccountDialogTitle">修改账户名称</h2>
+                                <p data-i18n="renameAccountDialogDesc">账户名称会显示在账户切换栏和收益图例中。</p>
+                            </div>
+                            <button class="asset-dialog-close" type="button" data-dialog-close="rename-account" data-i18n-title="close" title="关闭" aria-label="关闭">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                        <div class="asset-dialog-body">
+                            <form id="renameAccountForm" class="account-form compact-account-form">
+                                <input id="renameAccountInput" type="text" maxlength="32" data-i18n-placeholder="accountNamePlaceholder" placeholder="账户名，例如：招商证券" autocomplete="off">
+                                <button class="primary-btn management-add-btn" type="submit" data-i18n="saveAccountName">保存</button>
+                            </form>
+                            <p id="renameAccountMessage" class="form-message" role="alert" hidden></p>
+                        </div>
+                    </div>
+                </dialog>
             </section>
 
             <section id="riskView" class="workspace-view risk-view" data-workspace-view="risk">

@@ -400,6 +400,11 @@ function bindEvents() {
     document.getElementById('importDataInput')?.addEventListener('change', importData);
     document.addEventListener('click', closeMobileActionMenu);
     document.getElementById('accountForm')?.addEventListener('submit', handleAddAccount);
+    document.getElementById('renameAccountForm')?.addEventListener('submit', handleRenameAccount);
+    document.getElementById('renameAccountDialog')?.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeRenameAccountDialog();
+    });
     document.getElementById('snapshotForm')?.addEventListener('submit', handleSaveSnapshot);
     ['snapshotDateInput', 'snapshotFlowInput'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', syncSnapshotAdjustLater);
@@ -410,6 +415,10 @@ function bindEvents() {
         button.addEventListener('click', () => {
             if (button.dataset.dialogClose === 'account') {
                 closeAccountDialog();
+                return;
+            }
+            if (button.dataset.dialogClose === 'rename-account') {
+                closeRenameAccountDialog();
                 return;
             }
             cancelAssetDialog(button.dataset.dialogClose);
@@ -1320,14 +1329,63 @@ function reorderAccounts(draggedAccountId, targetAccountId, position) {
     renderApp();
 }
 
+let renamingAccountId = '';
+
 function renameAccount(accountId) {
     const account = state.accounts.find(item => item.id === accountId);
     if (!account) return;
-    const nextName = prompt(t('promptNewAccountName'), account.name)?.trim();
-    if (!nextName) return;
+    closeMobileActionMenu();
+    renamingAccountId = accountId;
+    const input = document.getElementById('renameAccountInput');
+    if (input) input.value = account.name;
+    setRenameAccountMessage('');
+    const dialog = document.getElementById('renameAccountDialog');
+    if (!dialog) return;
+    if (!dialog.open && typeof dialog.showModal === 'function') {
+        dialog.showModal();
+    } else if (!dialog.open) {
+        dialog.setAttribute('open', '');
+    }
+    requestAnimationFrame(() => document.getElementById('renameAccountInput')?.select());
+}
+
+function closeRenameAccountDialog() {
+    renamingAccountId = '';
+    const dialog = document.getElementById('renameAccountDialog');
+    if (!dialog?.open) return;
+    if (typeof dialog.close === 'function') {
+        dialog.close();
+    } else {
+        dialog.removeAttribute('open');
+    }
+}
+
+function setRenameAccountMessage(message, isError = false) {
+    const el = document.getElementById('renameAccountMessage');
+    if (!el) return;
+    el.textContent = message || '';
+    el.classList.toggle('error', Boolean(isError));
+    el.hidden = !message;
+}
+
+function handleRenameAccount(event) {
+    event.preventDefault();
+    const account = state.accounts.find(item => item.id === renamingAccountId);
+    if (!account) {
+        closeRenameAccountDialog();
+        return;
+    }
+    const input = document.getElementById('renameAccountInput');
+    const nextName = input.value.trim();
+    if (!nextName) {
+        setRenameAccountMessage(t('accountNameRequired'), true);
+        input.focus();
+        return;
+    }
     account.name = nextName;
     account.updatedAt = new Date().toISOString();
     saveAccounts(state.accounts);
+    closeRenameAccountDialog();
     showFormMessage(t('accountNameUpdated'));
     renderApp();
 }

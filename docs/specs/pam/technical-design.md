@@ -213,6 +213,8 @@ UI modules render into fixed DOM containers and expose bind functions through gl
 
 Destructive and overwrite actions use an in-app confirmation dialog rather than browser `confirm` prompts. This includes deleting accounts, snapshots, holdings, overwriting same-day snapshots, importing backup data, and adding demo data when existing records are present.
 
+Renaming an account uses the in-app `renameAccountDialog` (same structure as the add-account dialog), not the browser `prompt`. It trims the name, rejects an empty name inline, and shows `accountNameUpdated` on save.
+
 Delete dialogs pass `danger: true`: the confirm button is red and Cancel takes initial focus, so a stray Enter does not delete. Account deletion also passes `requireText` (the account name); the confirm button stays disabled until the trimmed input matches exactly. `showConfirmDialog` and `updateConfirmDialogGate` in `pam/js/app.js` own this behaviour.
 
 ## Chart Design
