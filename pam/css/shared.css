@@ -2789,6 +2789,9 @@ select,
 .alloc-class-toggle {
     display: grid;
     grid-template-columns: minmax(96px, 160px) minmax(0, 560px) minmax(112px, 1fr) 16px;
+    /* Required: the children place themselves by these area names, so removing this
+       pushes every cell into implicit columns past the right edge. */
+    grid-template-areas: "name bar figures chevron";
     gap: 6px 16px;
     align-items: center;
     width: 100%;
