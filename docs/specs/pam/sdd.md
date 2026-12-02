@@ -335,7 +335,7 @@ pam/
 ├─ index.html
 ├─ css/
 │  ├─ shared.css         # tokens, base chrome, every module, and breakpoints that are not desktop/phone (460, 1100, 1540, orientation)
-│  ├─ desktop.css        # min-width 721px rules
+│  ├─ desktop.css        # min-width 720.02px rules (above 720px)
 │  └─ mobile.css         # max-width 720px rules (loaded last)
 └─ js/
    ├─ app.js

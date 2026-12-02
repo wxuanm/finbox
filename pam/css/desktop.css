@@ -1,6 +1,7 @@
-/* PAM desktop styles (min-width: 721px). Loaded after shared.css. */
+/* PAM desktop styles (min-width: 720.02px, the exact complement of mobile.css max-width 720px, so fractional
+   viewport widths such as Firefox at 125% zoom never fall between the two). Loaded after shared.css. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
 .account-context-actions.active {
         position: fixed;
         right: 28px;
@@ -21,13 +22,12 @@
     }
 .account-floating-toggle:hover {
         transform: translateY(-2px);
-        box-shadow: 0 22px 38px rgb(37 99 235 / 0.32);
     }
 }
 
 /* Desktop folds: a folded section hides its body and keeps its head. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
     #analysisView .is-desktop-folded .desktop-fold-body {
         display: none;
     }
@@ -38,7 +38,7 @@
    toggle at the far right. The title wrapper's box goes (display: contents) so its children can be placed on
    the grid; the wrapper stays in the DOM, so a click on the title still toggles the panel. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
     #analysisView .returns-chart-section:not(.is-fullscreen) > .returns-section-head,
     #analysisView .returns-comparison-section > .returns-section-head {
         display: grid;
@@ -126,17 +126,13 @@
     }
 }
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
 .desktop-fold-title {
-        display: inline-flex;
         gap: 6px;
         align-items: center;
         max-width: 100%;
         cursor: pointer;
         user-select: none;
-    }
-.desktop-fold-title h2 {
-        margin: 0;
     }
 .desktop-fold-btn {
         display: inline-grid;
@@ -164,12 +160,6 @@
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
     }
-.panel.is-desktop-folded .desktop-fold-body {
-        display: none;
-    }
-.panel.is-desktop-folded .split-head {
-        border-bottom: 0;
-    }
 /* The returns chart keeps its period chips; the account trend keeps its chips and view switch. Holdings and
        records have nothing to act on while folded, so their head controls go with the body. */
 .asset-holdings-panel.is-desktop-folded .holding-summary {
@@ -178,7 +168,7 @@
 }
 
 /* ==========================================================================
-   Desktop design system (>=721px). One type scale and one set of component sizes for every desktop screen and
+   Desktop design system (>720px). One type scale and one set of component sizes for every desktop screen and
    dialog, set last so it wins over the per-panel values above. It mirrors the phone scale one step larger:
    figures lead, labels step back by colour rather than weight, weights stay within the loaded Inter range
    (400-700), and figures use tabular numerals.
@@ -187,7 +177,7 @@
    Phones use the scale above and are not affected.
    ========================================================================== */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
 .app-shell,
 .asset-dialog {
         --d-display: 28px;
@@ -258,7 +248,6 @@ html body .app-shell .holding-chart-stats dd strong {
 /* Several account cards sit side by side, so their figures use the section size: 15px keeps a 7-digit
        total whole in a card's three columns. */
 
-
 /* ---- Figures in rows and tables ---- */
 html body .app-shell .comparison-table td,
 html body .app-shell .holding-table td,
@@ -273,10 +262,6 @@ html body .app-shell .holding-asset-cell strong {
         font-size: var(--d-figure);
         font-weight: 600;
         letter-spacing: 0;
-    }
-html body .app-shell .comparison-table td:first-child,
-html body .app-shell .comparison-table th:first-child {
-        font-weight: 600;
     }
 html body .app-shell .alloc-table td.alloc-muted {
         font-weight: 400;
@@ -321,13 +306,7 @@ html body .app-shell .alloc-table thead th,
 html body .app-shell .account-trend-table th {
         color: var(--muted-text);
     }
-/* Signed figures in captions keep their rise/fall colour and a step more weight. */
-html body .app-shell .price-pair .positive,
-html body .app-shell .price-pair .negative,
-html body .app-shell .holding-value-stack .positive,
-html body .app-shell .holding-value-stack .negative {
-        font-weight: 600 !important;
-    }
+
 /* Badges beside titles, the sync pill, and the header eyebrow. */
 html body .app-shell .title-account-badge,
 html body .app-shell .title-period-badge,
@@ -372,8 +351,6 @@ html body .asset-dialog textarea {
     }
 html body .asset-dialog input[type="number"],
 html body .asset-dialog .metric-input input {
-        font-size: 15px;
-        font-weight: 600;
         letter-spacing: 0;
     }
 /* Text inside controls follows the control instead of setting its own weight. */
@@ -442,18 +419,13 @@ html body .app-shell .list-pager .mini-btn {
 html body .app-shell .account-card-menu button {
         height: var(--d-control-sm);
         min-height: var(--d-control-sm);
-        padding-top: 0;
-        padding-bottom: 0;
     }
 /* Primary (40): module tabs and the main submit buttons. */
 html body .app-shell .module-tab,
 html body .asset-dialog .primary-btn {
         min-height: var(--d-control-lg);
     }
-/* ---- Surfaces: panels 24, cards 18, inner boxes 14 ---- */
-html body .app-shell .panel {
-        border-radius: var(--d-panel-radius);
-    }
+
 /* ---- Tables: one style ---- */
 html body .app-shell .comparison-table th,
 html body .app-shell .holding-table th,
@@ -471,14 +443,14 @@ html body .app-shell .account-trend-table td {
 }
 
 /* ==========================================================================
-   Desktop surfaces (>=721px), aligned with the Backtest tool. Set last so it wins over the layered glass,
+   Desktop surfaces (>720px), aligned with the Backtest tool. Set last so it wins over the layered glass,
    gradient, and inset-highlight treatments above. The page is a flat background; the header and tab row sit
    on it directly; each panel is one white surface with one border, one radius, and one soft shadow; controls
    are flat with a border and no shadow. Rise/fall colours, the type scale above, and layout are unchanged.
    Phones are not affected.
    ========================================================================== */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
 body {
         background: var(--background-color) !important;
     }
@@ -578,7 +550,7 @@ html body .app-shell .module-tab:not(.active):not(:disabled):hover {
     }
 /* The brand, the four tabs, and the actions only fit on one line from 1280px. Below that the tabs take their own
        full-width row under the brand and actions, which keeps the sticky header to two rows. */
-@media (min-width: 721px) and (max-width: 1279px) {
+@media (min-width: 720.02px) and (max-width: 1279px) {
 html body .app-shell .global-header .module-tabs {
         order: 3;
         width: 100%;
@@ -619,8 +591,6 @@ html body .app-shell .panel h2 {
 html body .app-shell .alloc-stats > div {
         border: 1px solid var(--border-color);
         border-radius: var(--radius-lg) !important;
-        background: var(--surface-color) !important;
-        box-shadow: var(--shadow-sm) !important;
         backdrop-filter: none !important;
     }
 /* Cards inside a panel step down to the muted surface, like Backtest's portfolio cards. */
@@ -778,35 +748,15 @@ html body .asset-dialog .dialog-eyebrow {
 
 /* ---- 账户管理: account cards on the desktop strip ---- */
 
-@media (min-width: 721px) {
-
-}
-
 /* ---- Folds: a collapsed desktop section hides its body. Phone folds keep main.css's behaviour. ---- */
 
 /* ---- Desktop: the 资产配置 frame and tiles ----
    Placed after the base rules so it wins by order. The !important declarations are needed only where main.css's
    page-surface reset (flat summary cells and frameless table) sets !important, which this block replaces. */
 
-@media (min-width: 721px) {
-/* Surface: a flat --surface-color panel, as main.css's desktop surfaces block draws .management-panel
-       (allocation). Its gradient is cleared there with !important, so the page surface matches it. */
-
-/* One layout, as 资产配置: the surface holds every section on the .alloc-content grid (18px gap, 16px/20px
-       padding). Sections drop their own frames, which main.css's desktop block gives every .management-panel. */
-
-/* Section heads and titles: the 资产配置 head padding and 18px title with its accent bar. */
-
-
-/* Summary figures: bordered tiles in a 4-column row, like the 资产配置 stats. Spacing comes from the surface grid. */
-/* main.css draws a decorative circle on .overview-card; the allocation stats have none. */
-/* Tables: bordered with a muted head, on the section inset, like the 资产配置 table. */
-
-}
-
 /* Desktop: the account-head icon buttons (生成, 刷新, 修改名称, 删除账户) are square ghost buttons of one size. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
     html body .app-shell #assetDataView .accounts-panel .accounts-head .alloc-head-icon {
         display: inline-grid;
         place-items: center;
@@ -827,7 +777,7 @@ html body .asset-dialog .dialog-eyebrow {
 
 /* Desktop folds: a folded section hides its body and keeps its head. Phones keep their own folds. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
     #assetDataView .accounts-section.is-desktop-folded .desktop-fold-body {
         display: none;
     }
@@ -838,7 +788,7 @@ html body .asset-dialog .dialog-eyebrow {
    (no row gap, no top border, square where they meet); folded, the head keeps all four corners. Phones keep their
    own layout. */
 
-@media (min-width: 721px) {
+@media (min-width: 720.02px) {
     #assetDataView .accounts-section {
         row-gap: 0;
     }
@@ -890,7 +840,6 @@ html body .asset-dialog .dialog-eyebrow {
         grid-column: 1 / -1;
         align-self: stretch;
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md) var(--radius-md) 0 0;
         pointer-events: none;
     }
 
