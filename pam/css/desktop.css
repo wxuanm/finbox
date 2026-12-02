@@ -462,8 +462,10 @@ html body .asset-dialog .asset-dialog-header h2::before {
         content: none !important;
         display: none !important;
     }
+/* No top padding: the sticky header (top: 0) starts flush with the viewport, so it never drifts up on the
+       first few pixels of scroll before sticking. */
 html body .app-shell {
-        padding: 24px 24px 48px;
+        padding: 0 24px 48px;
     }
 /* ---- Header: one sticky bar holding the brand, the module tabs, and the actions ---- */
 html body .app-shell .global-header {
@@ -475,6 +477,10 @@ html body .app-shell .global-header {
         margin: 0 -24px;
         padding: 14px 24px 12px;
         border: 0;
+        /* Bottom divider spans the whole viewport, not just the 1480px shell. border-image-outset paints past the
+           box without adding scrollable overflow, so it never causes a horizontal scrollbar. */
+        border-bottom: 1px solid var(--border-color);
+        border-image: linear-gradient(var(--border-color) 0 0) 0 0 1 0 / 0 0 1px 0 / 0 100vw;
         border-radius: 0;
         background: var(--background-color) !important;
         box-shadow: none !important;
