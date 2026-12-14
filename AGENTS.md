@@ -9,6 +9,8 @@
 
 ## App Boundaries
 
+- Root `index.html` is a self-contained landing page (inline CSS, no JS) linking to `/pam/`, `/fundmonitor/`, and `/backtest/`. Without it `/` returns an empty 404 on Pages.
+
 - `fundmonitor/`, `pam/`, and `backtest/` are separate standalone browser tools. Do not import code between them unless explicitly requested.
 - Fund Monitor entrypoints: `fundmonitor/index.html`, `fundmonitor/css/main.css`, `fundmonitor/css/variables.css`, `fundmonitor/js/app.js`.
 - PAM entrypoints: `pam/index.html`, `pam/css/shared.css`, `pam/css/desktop.css`, `pam/css/mobile.css` (loaded in this order; later files win on equal specificity; `shared.css` holds tokens, base rules, and the non-desktop/phone breakpoints such as 460px and 1100px), `pam/js/app.js`.

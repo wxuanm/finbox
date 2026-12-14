@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinBox</title>
+    <meta name="description" content="FinBox：投资组合管理、基金实时监控与组合回测工具。">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M14 44h36M18 38l8-9 7 5 13-17' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f1f4ff;
+            --surface: #ffffff;
+            --text: #2b3150;
+            --heading: #101427;
+            --muted: #6a7190;
+            --border: #dce2f3;
+            --border-hover: #b6bfd8;
+            --shadow: 0 14px 34px -22px rgb(15 23 42 / 0.38), 0 5px 16px -12px rgb(15 23 42 / 0.22);
+            --pam: #7c3aed;
+            --fund: #2563eb;
+            --backtest: #0e8fae;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                color-scheme: dark;
+                --bg: #070817;
+                --surface: #11142a;
+                --text: #d8e0ec;
+                --heading: #f8fafc;
+                --muted: #93a4ba;
+                --border: #2a2f55;
+                --border-hover: #565d8a;
+                --shadow: 0 16px 38px -22px rgb(0 0 0 / 0.72), 0 6px 16px -12px rgb(0 0 0 / 0.58);
+                --pam: #a78bfa;
+                --fund: #60a5fa;
+                --backtest: #22d3ee;
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.55;
+        }
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: clamp(40px, 9vh, 96px) 20px 48px;
+        }
+        header { margin-bottom: 32px; }
+        h1 {
+            margin: 0 0 6px;
+            color: var(--heading);
+            font-size: clamp(28px, 4vw, 36px);
+            letter-spacing: -0.02em;
+        }
+        header p { margin: 0; color: var(--muted); }
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .tool {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            color: inherit;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        .tool:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .tool:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+        .tool-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            background: var(--tone);
+            color: #fff;
+        }
+        @media (prefers-color-scheme: dark) { .tool-icon { color: #070817; } }
+        .tool h2 { margin: 4px 0 0; color: var(--heading); font-size: 18px; }
+        .tool p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+        .tool-link { color: var(--tone); font-size: 14px; font-weight: 600; }
+        .pam { --tone: var(--pam); }
+        .fund { --tone: var(--fund); }
+        .backtest { --tone: var(--backtest); }
+        @media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>FinBox</h1>
+            <p>个人投资工具箱</p>
+        </header>
+        <nav class="tools" aria-label="工具">
+            <a class="tool pam" href="/pam/">
+                <span class="tool-icon" aria-hidden="true">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h16M8 15l3-3 3 2 5-7"/></svg>
+                </span>
+                <h2>PAM 资产管理</h2>
+                <p>账户收益、持仓、资产配置与风险敞口，支持云端同步。</p>
+                <span class="tool-link">打开 →</span>
+            </a>
+            <a class="tool fund" href="/fundmonitor/">
+                <span class="tool-icon" aria-hidden="true">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+                </span>
+                <h2>基金实时监控</h2>
+                <p>自选基金分组、盘中估值与历史净值对比。</p>
+                <span class="tool-link">打开 →</span>
+            </a>
+            <a class="tool backtest" href="/backtest/">
+                <span class="tool-icon" aria-hidden="true">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M5 16l4-5 3 2 4-6 3 2"/></svg>
+                </span>
+                <h2>组合回测</h2>
+                <p>多组合与基准对比，查看收益、回撤等指标。</p>
+                <span class="tool-link">打开 →</span>
+            </a>
+        </nav>
+    </main>
+</body>
+</html>
