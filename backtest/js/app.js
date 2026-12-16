@@ -153,6 +153,7 @@ function renderBenchmarkOptions() {
 
 function readParams() {
     const fallback = defaultParams();
+    const previousAmount = state.params.initialAmount;
     state.params = {
         start: isDateKey(els.start.value) ? els.start.value : fallback.start,
         end: isDateKey(els.end.value) ? els.end.value : fallback.end,
@@ -161,6 +162,8 @@ function readParams() {
         benchmark: sanitizeBenchmark(els.benchmark.value, '')
     };
     saveConfig();
+    // Per-asset amounts in the editor are derived from the initial amount.
+    if (state.params.initialAmount !== previousAmount) renderPortfolios();
 }
 
 function applyPreset(preset) {

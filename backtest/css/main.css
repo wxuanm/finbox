@@ -403,6 +403,24 @@ select:focus {
     text-overflow: ellipsis;
 }
 
+.weight-cell {
+    min-width: 0;
+}
+
+/* Amount the weight represents at the start (initial amount × weight) */
+.asset-amount {
+    display: block;
+    min-height: 16px;
+    margin-top: 2px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
 .icon-btn {
     width: 32px;
     height: 36px;
@@ -465,7 +483,7 @@ select:focus {
 
 /* Derived cash row: read-only, below the asset rows */
 .cash-row {
-    align-items: center;
+    align-items: start;
     padding-top: 6px;
     border-top: 1px dashed var(--border-color);
     font-size: 13px;

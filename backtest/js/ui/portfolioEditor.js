@@ -2,7 +2,7 @@ import { state } from '../config/state.js';
 import { t } from '../config/i18n.js';
 import { REBALANCE_MODES } from '../engine/backtestEngine.js';
 import { itemKey } from '../api/historyApi.js';
-import { escapeHtml } from '../utils/formatter.js';
+import { escapeHtml, formatMoney } from '../utils/formatter.js';
 
 const MAX_ASSETS = 20;
 const REBALANCE_LABEL_KEYS = {
@@ -25,6 +25,13 @@ export function weightTotal(portfolio) {
 export function cashWeight(portfolio) {
     const cash = Math.round((100 - weightTotal(portfolio)) * 100) / 100;
     return cash > 0 ? cash : 0;
+}
+
+// Money a weight represents at the start, from the shared initial amount. Display only.
+export function weightAmountText(weight, lang = state.lang) {
+    const value = Number(weight);
+    if (!(value > 0)) return '';
+    return formatMoney((state.params.initialAmount * value) / 100, lang);
 }
 
 /** Returns a list of translated error messages; empty when the portfolio can run. */
@@ -121,7 +128,8 @@ function renderSummary(portfolio, total, totalOk, lang) {
     const assets = portfolio.assets
         .map(asset => {
             const name = state.names[itemKey(asset.market, asset.code)];
-            return `${asset.code || '—'}${name ? ` ${name}` : ''} ${Number(asset.weight) || 0}%`;
+            const amount = weightAmountText(asset.weight, lang);
+            return `${asset.code || '—'}${name ? ` ${name}` : ''} ${Number(asset.weight) || 0}%${amount ? ` (${amount})` : ''}`;
         })
         .join(t(lang, 'listSeparator'));
     const meta = [
@@ -142,7 +150,10 @@ function renderCashRow(cash, lang) {
         <div class="asset-row cash-row" role="row">
             <span class="cash-label" role="cell">${escapeHtml(t(lang, 'cashLabel'))}</span>
             <span class="cash-note" role="cell">${escapeHtml(t(lang, 'cashAuto'))}</span>
-            <span class="cash-weight" role="cell" data-role="cash-weight">${cash}%</span>
+            <span class="cash-weight" role="cell">
+                <span data-role="cash-weight">${cash}%</span>
+                <span class="asset-amount" data-role="cash-amount">${escapeHtml(weightAmountText(cash, lang))}</span>
+            </span>
             <span aria-hidden="true"></span>
         </div>`;
 }
@@ -160,8 +171,11 @@ function renderAssetRow(asset, index, lang) {
                     value="${escapeHtml(asset.code)}" aria-label="${escapeHtml(t(lang, 'code'))}" placeholder="000000">
                 <span class="asset-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
             </div>
-            <input type="number" min="0" max="100" step="0.1" data-field="weight"
-                value="${Number.isFinite(asset.weight) ? asset.weight : ''}" aria-label="${escapeHtml(t(lang, 'weight'))}">
+            <div class="weight-cell">
+                <input type="number" min="0" max="100" step="0.1" data-field="weight"
+                    value="${Number.isFinite(asset.weight) ? asset.weight : ''}" aria-label="${escapeHtml(t(lang, 'weight'))}">
+                <span class="asset-amount" data-role="asset-amount">${escapeHtml(weightAmountText(asset.weight, lang))}</span>
+            </div>
             <button type="button" class="icon-btn" data-action="remove-asset" aria-label="${escapeHtml(t(lang, 'removeAsset'))}" title="${escapeHtml(t(lang, 'removeAsset'))}">×</button>
         </div>`;
 }
@@ -189,6 +203,8 @@ export function bindPortfolioEditor(root, { getPortfolio, onChange, onPortfolioA
             if (nameEl) nameEl.textContent = state.names[itemKey(portfolio.assets[assetIndex].market, code)] || '';
         } else if (field === 'weight' && assetIndex !== null) {
             portfolio.assets[assetIndex].weight = target.value === '' ? 0 : Number(target.value);
+            const amountEl = target.parentElement.querySelector('[data-role="asset-amount"]');
+            if (amountEl) amountEl.textContent = weightAmountText(portfolio.assets[assetIndex].weight);
             updateWeightTotal(target.closest('.portfolio-card'), portfolio);
         } else {
             return;
@@ -261,6 +277,8 @@ function updateWeightTotal(card, portfolio) {
     el.classList.toggle('bad', !ok);
     const cashEl = card.querySelector('[data-role="cash-weight"]');
     if (cashEl) cashEl.textContent = `${cashWeight(portfolio)}%`;
+    const cashAmountEl = card.querySelector('[data-role="cash-amount"]');
+    if (cashAmountEl) cashAmountEl.textContent = weightAmountText(cashWeight(portfolio));
 }
 
 function locate(element, getPortfolio) {

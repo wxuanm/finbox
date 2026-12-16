@@ -187,6 +187,9 @@ function renderYearlyTable(results, lang) {
 
 function renderAssetsTable(result, lang) {
     const { run } = result;
+    const startValue = run.values[0];
+    const endValue = run.values[run.values.length - 1];
+    const money = value => escapeHtml(formatMoney(value, lang));
     return `
         <details class="asset-detail" open>
             <summary><span class="series-dot" style="--dot: var(${result.colorVar})"></span>${escapeHtml(result.name)}</summary>
@@ -196,7 +199,9 @@ function renderAssetsTable(result, lang) {
                         <tr>
                             <th>${escapeHtml(t(lang, 'colAsset'))}</th>
                             <th class="num">${escapeHtml(t(lang, 'colStartWeight'))}</th>
+                            <th class="num">${escapeHtml(t(lang, 'colStartAmount'))}</th>
                             <th class="num">${escapeHtml(t(lang, 'colEndWeight'))}</th>
+                            <th class="num">${escapeHtml(t(lang, 'colEndAmount'))}</th>
                             <th class="num">${escapeHtml(t(lang, 'colAssetReturn'))}</th>
                         </tr>
                     </thead>
@@ -205,7 +210,9 @@ function renderAssetsTable(result, lang) {
                             <tr>
                                 <th scope="row"><span class="code">${escapeHtml(asset.code)}</span> ${escapeHtml(asset.name)}</th>
                                 <td class="num">${formatPercent(run.startWeights[i], { signed: false })}</td>
+                                <td class="num">${money(startValue * run.startWeights[i])}</td>
                                 <td class="num">${formatPercent(run.endWeights[i], { signed: false })}</td>
+                                <td class="num">${money(endValue * run.endWeights[i])}</td>
                                 <td class="num ${trendClass(run.assetReturns[i])}">${formatPercent(run.assetReturns[i])}</td>
                             </tr>`).join('')}
                     </tbody>
