@@ -1,6 +1,6 @@
 import { state } from '../config/state.js';
 import { t } from '../config/i18n.js';
-import { escapeHtml, formatMoney, formatPercent, formatRatio, trendClass } from '../utils/formatter.js';
+import { escapeHtml, formatMoney, formatPercent, formatRatio, roundToTotal, trendClass } from '../utils/formatter.js';
 
 const charts = new Map(); // element id -> echarts instance
 let resizeBound = false;
@@ -190,6 +190,12 @@ function renderAssetsTable(result, lang) {
     const startValue = run.values[0];
     const endValue = run.values[run.values.length - 1];
     const money = value => escapeHtml(formatMoney(value, lang));
+    // Round each column as a whole so weights show 100.00% and amounts add up to the
+    // portfolio value; 0.0001 = 0.01% at formatPercent's two decimals.
+    const startWeights = roundToTotal(run.startWeights, 1, 0.0001);
+    const endWeights = roundToTotal(run.endWeights, 1, 0.0001);
+    const startAmounts = roundToTotal(run.startWeights.map(weight => startValue * weight), startValue, 1);
+    const endAmounts = roundToTotal(run.endWeights.map(weight => endValue * weight), endValue, 1);
     return `
         <details class="asset-detail" open>
             <summary><span class="series-dot" style="--dot: var(${result.colorVar})"></span>${escapeHtml(result.name)}</summary>
@@ -209,10 +215,10 @@ function renderAssetsTable(result, lang) {
                         ${result.assets.map((asset, i) => `
                             <tr>
                                 <th scope="row"><span class="code">${escapeHtml(asset.code)}</span> ${escapeHtml(asset.name)}</th>
-                                <td class="num">${formatPercent(run.startWeights[i], { signed: false })}</td>
-                                <td class="num">${money(startValue * run.startWeights[i])}</td>
-                                <td class="num">${formatPercent(run.endWeights[i], { signed: false })}</td>
-                                <td class="num">${money(endValue * run.endWeights[i])}</td>
+                                <td class="num">${formatPercent(startWeights[i], { signed: false })}</td>
+                                <td class="num">${money(startAmounts[i])}</td>
+                                <td class="num">${formatPercent(endWeights[i], { signed: false })}</td>
+                                <td class="num">${money(endAmounts[i])}</td>
                                 <td class="num ${trendClass(run.assetReturns[i])}">${formatPercent(run.assetReturns[i])}</td>
                             </tr>`).join('')}
                     </tbody>
