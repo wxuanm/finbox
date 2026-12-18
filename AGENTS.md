@@ -72,7 +72,7 @@
 - `/api/fundgz` proxies Eastmoney fund comparison scripts. For `t=0` and more than 10 codes, it chunks requests by 10 and merges `fundinfo`; `t=1` stays a single request path.
 - `/api/fundnav` accepts up to 10 valid six-digit codes and returns `{ range, source, updatedAt, funds, failedCodes }` with cache headers.
 - `/api/quotes` accepts up to 40 `market:symbol` items and currently supports A-share `CN` and funds `Fund`. Fetching lives in `functions/api/_lib/quoteSources.js`.
-- `/api/history` accepts up to 25 `market:symbol` items (`CN`, `Fund`, allowlisted `Index`) plus an optional `start`. `CN` is back-adjusted (`fqt=2`); `Fund` is chained from `equityReturn` because unit NAV jumps on dividend and split days. Eastmoney script parsing is shared with `fundnav.js` through `functions/api/_lib/eastmoneyScript.js`.
+- `/api/history` accepts up to 25 `market:symbol` items (`CN`, `Fund`, allowlisted `Index`) plus an optional `start`. Eastmoney `push2his` returns 520 to Cloudflare, so `CN` reads Tencent back-adjusted klines first (640-bar windows, concurrency capped) and `Index` reads Sina first, both falling back to Eastmoney; items over the 45-subrequest budget come back in `deferredItems` and the client re-requests them; `Fund` is chained from `equityReturn` because unit NAV jumps on dividend and split days. Eastmoney script parsing is shared with `fundnav.js` through `functions/api/_lib/eastmoneyScript.js`.
 - `POST /api/pam/jobs/auto-snapshot` accepts only `Authorization: Bearer <PAM_JOB_SECRET>` (session cookies are ignored) and a `{ "phase": "early" | "final" }` body. Deploy Pages before the Worker: `npx wrangler deploy -c workers/pam-auto-snapshot/wrangler.toml`. See `docs/specs/pam/cloud-deployment.md`.
 
 ## Verification

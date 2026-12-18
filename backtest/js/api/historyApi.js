@@ -2,6 +2,8 @@
 // The API returns every point from `start` onwards, and values do not depend on `start`
 // (A-shares are back-adjusted absolutes, fund series are chained from inception), so a
 // cached series fetched from an earlier start can serve any later start by slicing.
+// The server may answer only part of a request (upstream subrequest budget) and list the
+// rest in `deferredItems`; those are requested again until none remain.
 const MAX_ITEMS_PER_REQUEST = 25;
 const cache = new Map(); // item key -> { start, name, adjust, points }
 
@@ -20,8 +22,9 @@ export async function fetchHistory(keys, start) {
     const missing = unique.filter(key => !covers(cache.get(key), start));
     const failed = [];
 
-    for (let i = 0; i < missing.length; i += MAX_ITEMS_PER_REQUEST) {
-        const chunk = missing.slice(i, i + MAX_ITEMS_PER_REQUEST);
+    const queue = [...missing];
+    while (queue.length > 0) {
+        const chunk = queue.splice(0, MAX_ITEMS_PER_REQUEST);
         const params = new URLSearchParams({ items: chunk.join(','), start });
         const response = await fetch(`/api/history?${params}`);
         let payload = null;
@@ -44,6 +47,15 @@ export async function fetchHistory(keys, start) {
         (payload.failedItems || []).forEach(item => {
             failed.push({ key: itemKey(item.market, item.symbol), error: item.error });
         });
+        const deferred = (payload.deferredItems || [])
+            .map(item => itemKey(item.market, item.symbol))
+            .filter(key => chunk.includes(key));
+        // A server that defers everything would loop forever; treat that as a failure.
+        if (deferred.length >= chunk.length) {
+            deferred.forEach(key => failed.push({ key, error: 'Deferred without progress' }));
+        } else {
+            queue.unshift(...deferred);
+        }
     }
 
     const series = {};

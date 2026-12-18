@@ -113,19 +113,21 @@ state = {
   - `Index` codes must be on the `INDEX_SECIDS` allowlist.
   - `start` defaults to 10 years ago.
 - Sources:
-  - `CN`: Eastmoney `push2his` kline, `klt=101`, `fqt=2` (back-adjusted). The `secid` prefix comes from `getAshareExchangePrefix`.
-  - `Index`: same endpoint with `fqt=0` and the allowlisted `secid`.
+  - `CN`: Tencent `fqkline` with `hfq` (back-adjusted) first. Tencent returns at most 640 bars per call, so the range is split into 900-day windows (starting no earlier than 1990-12-01), at most 4 Tencent calls in flight per invocation because bursts get HTTP 501. Any failed window rejects the whole Tencent series. Beijing exchange codes (`4`, `8`, `92` prefixes) and any Tencent failure fall back to Eastmoney `push2his` kline, `klt=101`, `fqt=2`. The `secid` prefix comes from `getAshareExchangePrefix`.
+  - `Index`: Sina `CN_MarketData.getKLineData` (`scale=240`, price close, one call returns the full history) first, because Eastmoney `push2his` answers Cloudflare egress with HTTP 520. Falls back to Eastmoney kline with `fqt=0` and the allowlisted `secid`. The Sina symbol prefix (`sh`/`sz`) follows the secid prefix (`1.`/`0.`); the name comes from the server-side `INDEX_NAMES` map.
   - `Fund`: `pingzhongdata/<code>.js`, full `Data_netWorthTrend` with no 3-year cutoff, chained by `chainFundTrend`.
 - Response:
   ```js
-  { source: 'eastmoney', start, updatedAt,
+  { source: 'mixed', start, updatedAt,
     series: [{ market, symbol, name, adjust: 'hfq' | 'none' | 'nav-chained', points: [[date, value]] }],
-    failedItems: [{ market, symbol, error }] }
+    failedItems: [{ market, symbol, error }],
+    deferredItems: [{ market, symbol }] }
   ```
 - Status codes:
-  - 200 when at least one series succeeds; otherwise 502.
+  - 200 when at least one series succeeds or some items are deferred; otherwise 502.
   - 400 for invalid items, an invalid `start`, or more than 25 items.
-- Caching: `Cache-Control: public, max-age=3600` only when every item succeeds; otherwise `no-store`.
+- Subrequest budget: each invocation plans worst-case upstream calls (Fund 1, Index 2, CN Tencent windows + 1) against a budget of 45, under Cloudflare's 50-subrequest limit. Items are taken in order while they fit (the first always runs); the rest are returned in `deferredItems` and `historyApi.js` requests them again. A response that defers every requested item marks them failed so the client cannot loop.
+- Caching: `Cache-Control: public, max-age=3600` only when every item succeeds and none are deferred; otherwise `no-store`.
 - Each upstream request has a 10 s `AbortController` timeout. Requests run in parallel with `Promise.allSettled`.
 
 ## Responsive Behavior

@@ -166,7 +166,7 @@ See `technical-design.md`.
 ### Dependencies
 
 - ECharts 5.6.0, loaded at runtime from cdnjs with unpkg as fallback.
-- Eastmoney kline and fund NAV endpoints, through `/api/history`.
+- Tencent A-share kline, Sina index kline, and Eastmoney kline (fallback) and fund NAV endpoints, through `/api/history`.
 
 ## 5. Acceptance Criteria
 
