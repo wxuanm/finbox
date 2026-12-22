@@ -1,5 +1,5 @@
 import { runAutoSnapshot } from './_autoSnapshot.js';
-import { normalizeBand, normalizeTargets } from '../../../pam/js/modules/allocation/allocationMetrics.js';
+import { isCanonicalAllocationExtension, normalizeBand, normalizeTargets } from '../../../pam/js/modules/allocation/allocationMetrics.js';
 
 const MAX_BODY_BYTES = 1_000_000;
 const MIN_JOB_SECRET_LENGTH = 32;
@@ -151,6 +151,9 @@ async function saveData(request, db, identity) {
 
   const parsed = parseSyncPayload(payload);
   if (parsed.error) return jsonResponse({ error: parsed.error }, 400);
+  if (parsed.domains.includes('allocation')) {
+    parsed.data.allocation = await keepStoredDimensions(db, identity.ownerId, parsed.data.allocation);
+  }
 
   const now = new Date().toISOString();
   const writeToken = crypto.randomUUID();
@@ -338,7 +341,21 @@ function isAllocation(value) {
     && new Set(ids).size === ids.length
     && (value.updatedAt === '' || isIsoDateTime(value.updatedAt))
     && isAllocationTargets(value.targets)
-    && isAllocationBand(value.band);
+    && isAllocationBand(value.band)
+    && isCanonicalAllocationExtension(value);
+}
+
+// A browser that predates custom dimensions sends none of `dimensions`, `assignments`, `plans`; keep the
+// stored ones so it cannot wipe them. Reading before the batch is safe: if another write lands in
+// between, the revision guard rejects this whole batch.
+async function keepStoredDimensions(db, ownerId, value) {
+  if (!isObject(value) || value.dimensions !== undefined || value.assignments !== undefined || value.plans !== undefined) {
+    return value;
+  }
+  const row = await db.prepare('SELECT data FROM pam_allocation WHERE owner_id = ?').bind(ownerId).first();
+  const stored = parseJsonObject(row?.data);
+  if (!Array.isArray(stored.dimensions)) return value;
+  return { ...value, dimensions: stored.dimensions, assignments: stored.assignments || {}, plans: stored.plans || {} };
 }
 
 // Same rules as the browser: a value passes only if normalizing it changes nothing, so a broken

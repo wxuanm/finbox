@@ -2,8 +2,11 @@ export const state = {
     accounts: [],
     snapshots: [],
     holdings: [],
-    allocation: { excludedAccountIds: [], updatedAt: '', targets: null, band: { absolute: 5, relative: 25 } },
+    allocation: { excludedAccountIds: [], updatedAt: '', targets: null, band: { absolute: 5, relative: 25 }, dimensions: [], assignments: {}, plans: {} },
     allocationRebalanceMode: 'cashIn',
+    // 资产配置 view: 'all' or an account id, and 'assetClass' or a custom dimension id.
+    allocationScope: 'all',
+    allocationDimension: 'assetClass',
     // 风险敞口: 'all' or an account id, plus thresholds normalized by normalizeRiskSettings.
     riskScope: 'all',
     riskSettings: { defaultStopPct: 5, principalLimit: 5, drawdownLimit: 10, riskPerTradePct: 1 },

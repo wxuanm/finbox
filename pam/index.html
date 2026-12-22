@@ -535,7 +535,7 @@
                     <div class="panel-head split-head">
                         <div>
                             <h2><span data-i18n="allocationTitle">资产配置</span> <span id="allocationScope" class="title-account-badge" hidden></span></h2>
-                            <p data-i18n="allocationDesc">全部纳入账户的持仓按类别汇总，现金排在最后。</p>
+                            <p data-i18n="allocationDesc">按资产类型或自定义维度汇总持仓，可分别为全部账户或单个账户设定目标。</p>
                         </div>
                         <div class="alloc-head-actions">
                             <button id="allocationInclusionBtn" class="ghost-btn alloc-head-action" type="button">
@@ -608,6 +608,66 @@
                             <button id="allocationTargetsSaveBtn" class="primary-btn" type="submit" data-i18n="allocationSaveTargets">保存目标</button>
                             <button class="ghost-btn" type="button" data-allocation-targets-close data-i18n="cancel">取消</button>
                             <button id="allocationClearTargetsBtn" class="ghost-btn alloc-clear-targets" type="button" data-i18n="allocationClearTargets">清除目标</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="allocationDimensionDialog" class="asset-dialog narrow-dialog" aria-labelledby="allocationDimensionTitle">
+            <div class="asset-dialog-shell">
+                <div class="asset-dialog-header">
+                    <div class="asset-dialog-heading">
+                        <span class="dialog-eyebrow" data-i18n="allocationDimensionEyebrow">Allocation Dimension</span>
+                        <h2 id="allocationDimensionTitle" data-i18n="allocationDimensionDialogTitle">分类维度</h2>
+                        <p data-i18n="allocationDimensionDesc">一个维度是一套互不重叠的类别，例如风格：成长、红利。每个资产在一个维度里只属于一个类别，未归类的计入“其他”。</p>
+                    </div>
+                    <button class="asset-dialog-close" type="button" data-allocation-dimension-close data-i18n-title="close" title="关闭" aria-label="关闭">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <div class="asset-dialog-body">
+                    <form id="allocationDimensionForm" class="alloc-targets-form" novalidate>
+                        <label class="alloc-dimension-name">
+                            <span data-i18n="allocationDimensionName">维度名称</span>
+                            <input id="allocationDimensionNameInput" type="text" maxlength="20" autocomplete="off" data-i18n-placeholder="allocationDimensionNamePlaceholder" placeholder="例如 风格">
+                        </label>
+                        <fieldset class="alloc-category-fields">
+                            <legend data-i18n="allocationCategories">类别</legend>
+                            <ol id="allocationCategoryList" class="alloc-category-list"></ol>
+                            <button id="allocationAddCategoryBtn" class="ghost-btn alloc-small-btn" type="button" data-i18n="allocationAddCategory">+ 添加类别</button>
+                            <p class="alloc-band-help" data-i18n="allocationCategoryHelp">最多 12 个类别，另有固定的“其他”。删除类别后，其资产回到“其他”，目标占比并入“其他”。</p>
+                        </fieldset>
+                        <p id="allocationDimensionMessage" class="form-message error" role="alert"></p>
+                        <div class="form-actions alloc-targets-actions">
+                            <button id="allocationDimensionSaveBtn" class="primary-btn" type="submit" data-i18n="allocationSaveDimension">保存维度</button>
+                            <button class="ghost-btn" type="button" data-allocation-dimension-close data-i18n="cancel">取消</button>
+                            <button id="allocationDeleteDimensionBtn" class="ghost-btn alloc-clear-targets" type="button" data-i18n="allocationDeleteDimension">删除维度</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="allocationAssignDialog" class="asset-dialog narrow-dialog" aria-labelledby="allocationAssignTitle">
+            <div class="asset-dialog-shell">
+                <div class="asset-dialog-header">
+                    <div class="asset-dialog-heading">
+                        <span class="dialog-eyebrow" data-i18n="allocationAssignEyebrow">Assign Holdings</span>
+                        <h2 id="allocationAssignTitle"></h2>
+                        <p data-i18n="allocationAssignDesc">同一标的在所有账户归入同一类别。未选择的计入“其他”。</p>
+                    </div>
+                    <button class="asset-dialog-close" type="button" data-allocation-assign-close data-i18n-title="close" title="关闭" aria-label="关闭">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <div class="asset-dialog-body">
+                    <form id="allocationAssignForm" class="alloc-targets-form" novalidate>
+                        <input id="allocationAssignSearch" class="alloc-assign-search" type="search" autocomplete="off" data-i18n-placeholder="allocationAssignSearch" placeholder="搜索名称或代码">
+                        <ul id="allocationAssignList" class="alloc-assign-list"></ul>
+                        <div class="form-actions alloc-targets-actions">
+                            <button class="primary-btn" type="submit" data-i18n="allocationSaveAssign">保存归类</button>
+                            <button class="ghost-btn" type="button" data-allocation-assign-close data-i18n="cancel">取消</button>
                         </div>
                     </form>
                 </div>

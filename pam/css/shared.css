@@ -3343,6 +3343,194 @@ select,
     }
 }
 
+/* Allocation scope and dimension chips: one scrolling row each, like the risk scope switch. */
+
+.alloc-toolbar {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.alloc-toolbar-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+
+.alloc-toolbar-label {
+    flex: 0 0 auto;
+    color: var(--muted-text);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.alloc-chip-switch {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.alloc-chip-switch::-webkit-scrollbar {
+    display: none;
+}
+
+.alloc-chip-switch .period-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.alloc-chip-switch .alloc-add-chip {
+    border-style: dashed;
+}
+
+.alloc-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.alloc-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.alloc-small-btn {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.alloc-dimension-name {
+    display: grid;
+    gap: 6px;
+    color: var(--heading-color);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.alloc-dimension-name input,
+.alloc-category-row input,
+.alloc-assign-search {
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--heading-color);
+    background: var(--surface-muted);
+    font: inherit;
+    font-weight: 600;
+}
+
+.alloc-category-fields {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.alloc-category-fields legend {
+    padding: 0 4px;
+    color: var(--heading-color);
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.alloc-category-fields > .alloc-small-btn {
+    justify-self: start;
+}
+
+.alloc-category-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alloc-category-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 32px);
+    gap: 4px;
+    align-items: center;
+}
+
+.alloc-icon-btn {
+    width: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.alloc-category-row:first-child [data-category-action="up"],
+.alloc-category-row:last-child [data-category-action="down"] {
+    visibility: hidden;
+}
+
+.alloc-assign-list {
+    display: grid;
+    gap: 6px;
+    max-height: min(52vh, 460px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.alloc-assign-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 40%);
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface-color);
+}
+
+.alloc-assign-name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.alloc-assign-name strong,
+.alloc-assign-name small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.alloc-assign-name strong {
+    color: var(--heading-color);
+    font-size: 14px;
+}
+
+.alloc-assign-name small {
+    color: var(--muted-text);
+}
+
+.alloc-assign-item select {
+    width: 100%;
+    min-width: 0;
+}
+
+.alloc-assign-empty {
+    padding: 12px;
+    text-align: center;
+}
+
 /* Risk exposure: HTML only like allocation, so the view works without ECharts. Warning tone marks
    near/over limits; P/L red/green stays out because exposure is not a profit or loss. */
 

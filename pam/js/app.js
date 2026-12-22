@@ -17,7 +17,7 @@ import { HOLDING_VIEWS, bindHoldingsPanel, renderHoldingsPanel, resetHoldingForm
 import { fetchQuotes } from './modules/holdings/quoteApi.js';
 import { SNAPSHOT_DATE_REFERENCE_FUNDS, getAccountHoldingMarketValue, resolveReferenceNavDate, resolveSnapshotPrice } from './modules/holdings/snapshotValuation.js';
 import { resizeHoldingChart } from './modules/holdings/holdingsChartShared.js';
-import { ALLOCATION_CLASSES, buildAllocationMetrics, isTargetSumValid, normalizeAllocation, normalizeBand, normalizeTargets, suggestTargets } from './modules/allocation/allocationMetrics.js';
+import { ALL_SCOPE, ASSET_CLASS_DIMENSION, DIMENSION_LIMITS, OTHER_CATEGORY, buildAllocationMetrics, buildCategorizer, getDimensionKeys, getPlan, isTargetSumValid, listInstruments, normalizeAllocation, normalizeBand, normalizeDimensions, normalizeTargets, removeAllocationAccount, removeDimension, setPlan, suggestTargets, upsertDimension } from './modules/allocation/allocationMetrics.js';
 import { REBALANCE_MODES, bindAllocationPanel, renderAllocationPanel } from './modules/allocation/allocationPanel.js';
 import { loadAllocation, saveAllocation } from './modules/allocation/storage.js';
 import { DEFAULT_RISK_SETTINGS, buildPositionRisk, buildRiskMetrics, normalizeRiskSettings, normalizeStopPrice } from './modules/risk/riskExposure.js';
@@ -126,6 +126,7 @@ async function initializeWorkspace(user) {
     state.holdingView = normalizeHoldingView(preferences.holdingView);
     state.accountTrendView = normalizeAccountTrendView(preferences.accountTrendView);
     state.allocationRebalanceMode = normalizeRebalanceMode(preferences.allocationRebalanceMode);
+    applyAllocationViewPreferences(preferences);
     state.selectedAccountId = resolveSelectedAccount(preferences.selectedAccountId);
     applyRiskPreferences(preferences);
 
@@ -482,6 +483,19 @@ function bindEvents() {
         event.preventDefault();
         closeAllocationTargetsDialog();
     });
+    document.getElementById('allocationDimensionForm')?.addEventListener('submit', saveAllocationDimension);
+    document.getElementById('allocationDimensionForm')?.addEventListener('input', updateAllocationDimensionForm);
+    document.getElementById('allocationAddCategoryBtn')?.addEventListener('click', addAllocationCategoryRow);
+    document.getElementById('allocationCategoryList')?.addEventListener('click', handleAllocationCategoryAction);
+    document.getElementById('allocationDeleteDimensionBtn')?.addEventListener('click', confirmDeleteAllocationDimension);
+    document.querySelectorAll('[data-allocation-dimension-close]').forEach(button => {
+        button.addEventListener('click', () => closeDialog('allocationDimensionDialog'));
+    });
+    document.getElementById('allocationAssignForm')?.addEventListener('submit', saveAllocationAssignments);
+    document.getElementById('allocationAssignSearch')?.addEventListener('input', filterAllocationAssignList);
+    document.querySelectorAll('[data-allocation-assign-close]').forEach(button => {
+        button.addEventListener('click', () => closeDialog('allocationAssignDialog'));
+    });
     bindRiskPanel({
         onScopeChange: scope => {
             state.riskScope = normalizeRiskScope(scope);
@@ -512,6 +526,19 @@ function bindEvents() {
             persistPreferences();
             renderApp();
         },
+        onScopeChange: scope => {
+            state.allocationScope = normalizeAllocationScope(scope);
+            persistPreferences();
+            renderApp();
+        },
+        onDimensionChange: dimensionId => {
+            state.allocationDimension = normalizeAllocationDimension(dimensionId);
+            persistPreferences();
+            renderApp();
+        },
+        onAddDimension: () => openAllocationDimensionDialog(null),
+        onEditDimension: () => openAllocationDimensionDialog(currentAllocationDimension()),
+        onAssign: openAllocationAssignDialog,
         onRender: renderApp,
         onGoToAccount: accountId => {
             if (state.accounts.some(account => account.id === accountId)) state.selectedAccountId = accountId;
@@ -878,12 +905,7 @@ function renderApp() {
     renderAccountTrend(metrics);
     renderSnapshotTable();
     renderHoldingsPanel(holdingsMetrics);
-    renderAllocationPanel(buildAllocationMetrics({
-        accounts: state.accounts,
-        snapshots: state.snapshots,
-        rows: holdingsMetrics.allRows.map(row => ({ ...row, stale: isStalePrice(row) })),
-        excludedAccountIds: state.allocation.excludedAccountIds
-    }));
+    renderAllocationPanel(currentAllocationView(holdingsMetrics.allRows));
     renderRiskPanel(currentRiskMetrics(holdingsMetrics.allRows));
     renderCloudSyncStatus();
     syncStickyHeaderOffset();
@@ -1103,71 +1125,98 @@ function touchAllocation(changes) {
     return { ...state.allocation, ...changes, updatedAt: new Date().toISOString() };
 }
 
-function currentAllocationMetrics() {
-    const { allRows } = buildHoldingsMetrics(state.holdings, state.accounts, state.holdingFilters);
-    return buildAllocationMetrics({
+function normalizeAllocationScope(scope) {
+    return scope && state.accounts.some(account => account.id === scope) ? scope : ALL_SCOPE;
+}
+
+function normalizeAllocationDimension(dimensionId) {
+    return state.allocation.dimensions.some(dimension => dimension.id === dimensionId) ? dimensionId : ASSET_CLASS_DIMENSION;
+}
+
+// View choices are preferences: losing them in a sync conflict stays silent.
+function applyAllocationViewPreferences(preferences) {
+    state.allocationScope = normalizeAllocationScope(preferences?.allocationScope);
+    state.allocationDimension = normalizeAllocationDimension(preferences?.allocationDimension);
+}
+
+function currentAllocationDimension() {
+    state.allocationDimension = normalizeAllocationDimension(state.allocationDimension);
+    return state.allocation.dimensions.find(dimension => dimension.id === state.allocationDimension) || null;
+}
+
+function allocationLabeler(dimension) {
+    if (!dimension) return key => getAssetClassLabel(key);
+    const names = new Map(dimension.categories.map(category => [category.id, category.name]));
+    return key => (key === OTHER_CATEGORY ? t('allocationCategoryOther') : names.get(key) || key);
+}
+
+// Metrics, plan, and labels for the current scope × dimension. A single-account scope ignores the
+// exclusion list: picking an account is an explicit choice to look at it.
+function currentAllocationView(allRows = null) {
+    state.allocationScope = normalizeAllocationScope(state.allocationScope);
+    const scope = state.allocationScope;
+    const dimension = currentAllocationDimension();
+    const rows = allRows || buildHoldingsMetrics(state.holdings, state.accounts, state.holdingFilters).allRows;
+    const metrics = buildAllocationMetrics({
         accounts: state.accounts,
         snapshots: state.snapshots,
-        rows: allRows.map(row => ({ ...row, stale: isStalePrice(row) })),
-        excludedAccountIds: state.allocation.excludedAccountIds
+        rows: rows.map(row => ({ ...row, stale: isStalePrice(row) })),
+        excludedAccountIds: state.allocation.excludedAccountIds,
+        scopeAccountId: scope === ALL_SCOPE ? null : scope,
+        keys: getDimensionKeys(dimension),
+        categorize: buildCategorizer(dimension, state.allocation.assignments)
     });
+    const plan = getPlan(state.allocation, scope, dimension?.id || ASSET_CLASS_DIMENSION);
+    return { metrics, scope, dimension, plan, labelOf: allocationLabeler(dimension) };
 }
 
 function openAllocationTargetsDialog() {
     const dialog = document.getElementById('allocationTargetsDialog');
     const container = document.getElementById('allocationTargetInputs');
     if (!dialog || !container) return;
-    const metrics = currentAllocationMetrics();
-    const targets = state.allocation.targets || suggestTargets(metrics.classes);
-    container.innerHTML = ALLOCATION_CLASSES.map(assetClass => {
-        const current = metrics.classes.find(item => item.assetClass === assetClass)?.weight || 0;
-        return `
-            <label class="alloc-target-input">
-                <span>${getAssetClassLabel(assetClass)}<small>${t('allocationTargetCurrent', { weight: formatWeight(current) })}</small></span>
-                <span class="alloc-target-field">
-                    <input type="number" inputmode="decimal" min="0" max="100" step="0.1" name="target-${assetClass}" value="${targets[assetClass]}">
-                    <span aria-hidden="true">%</span>
-                </span>
-            </label>
-        `;
-    }).join('');
-    document.getElementById('allocationBandAbsoluteInput').value = state.allocation.band.absolute;
-    document.getElementById('allocationBandRelativeInput').value = state.allocation.band.relative;
-    document.getElementById('allocationClearTargetsBtn').hidden = !state.allocation.targets;
+    const view = currentAllocationView();
+    const { metrics, plan, labelOf } = view;
+    const targets = plan.targets || suggestTargets(metrics.classes);
+    container.innerHTML = metrics.classes.map(item => `
+        <label class="alloc-target-input">
+            <span>${escapeHtml(labelOf(item.key))}<small>${t('allocationTargetCurrent', { weight: formatWeight(item.weight || 0) })}</small></span>
+            <span class="alloc-target-field">
+                <input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-target-key="${escapeHtml(item.key)}" value="${targets[item.key] ?? 0}">
+                <span aria-hidden="true">%</span>
+            </span>
+        </label>
+    `).join('');
+    const scopeName = view.scope === ALL_SCOPE
+        ? t('allocationScopeAll')
+        : state.accounts.find(account => account.id === view.scope)?.name || '';
+    document.getElementById('allocationTargetsTitle').textContent = t('allocationTargetsTitleFor', {
+        scope: scopeName,
+        dimension: view.dimension?.name || t('allocationDimensionAssetClass')
+    });
+    document.getElementById('allocationBandAbsoluteInput').value = plan.band.absolute;
+    document.getElementById('allocationBandRelativeInput').value = plan.band.relative;
+    document.getElementById('allocationClearTargetsBtn').hidden = !plan.targets;
     document.getElementById('allocationFillCurrentBtn').disabled = metrics.totalValue <= 0;
     updateAllocationTargetsForm();
-    if (!dialog.open && typeof dialog.showModal === 'function') {
-        dialog.showModal();
-    } else if (!dialog.open) {
-        dialog.setAttribute('open', '');
-    }
+    openDialog('allocationTargetsDialog');
 }
 
 function closeAllocationTargetsDialog() {
-    const dialog = document.getElementById('allocationTargetsDialog');
-    if (!dialog?.open) return;
-    if (typeof dialog.close === 'function') {
-        dialog.close();
-    } else {
-        dialog.removeAttribute('open');
-    }
+    closeDialog('allocationTargetsDialog');
 }
 
 // Read the dialog as typed. Each field is checked separately so the message names the real problem.
 function readAllocationTargetsForm() {
-    const form = document.getElementById('allocationTargetsForm');
-    const raw = Object.fromEntries(ALLOCATION_CLASSES.map(assetClass => [
-        assetClass,
-        form.querySelector(`[name="target-${assetClass}"]`).value.trim()
-    ]));
+    const inputs = [...document.querySelectorAll('#allocationTargetInputs [data-target-key]')];
     const targets = {};
     let valuesValid = true;
-    ALLOCATION_CLASSES.forEach(assetClass => {
-        const num = raw[assetClass] === '' ? 0 : Number(raw[assetClass]);
+    inputs.forEach(input => {
+        const raw = input.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
         if (!Number.isFinite(num) || num < 0 || num > 100 || Math.abs(Math.round(num * 10) - num * 10) > 1e-6) valuesValid = false;
-        targets[assetClass] = Number.isFinite(num) ? Math.round(num * 10) / 10 : 0;
+        targets[input.dataset.targetKey] = Number.isFinite(num) ? Math.round(num * 10) / 10 : 0;
     });
-    const total = ALLOCATION_CLASSES.reduce((sum, assetClass) => sum + targets[assetClass], 0);
+    const total = Object.values(targets).reduce((sum, value) => sum + value, 0);
     const band = {
         absolute: Number(document.getElementById('allocationBandAbsoluteInput').value),
         relative: Number(document.getElementById('allocationBandRelativeInput').value)
@@ -1195,10 +1244,9 @@ function updateAllocationTargetsForm() {
 }
 
 function fillAllocationTargetsFromCurrent() {
-    const suggested = suggestTargets(currentAllocationMetrics().classes);
-    ALLOCATION_CLASSES.forEach(assetClass => {
-        const input = document.querySelector(`#allocationTargetsForm [name="target-${assetClass}"]`);
-        if (input) input.value = suggested[assetClass];
+    const suggested = suggestTargets(currentAllocationView().metrics.classes);
+    document.querySelectorAll('#allocationTargetInputs [data-target-key]').forEach(input => {
+        input.value = suggested[input.dataset.targetKey] ?? 0;
     });
     updateAllocationTargetsForm();
 }
@@ -1210,13 +1258,19 @@ function saveAllocationTargets(event) {
         updateAllocationTargetsForm();
         return;
     }
-    const targets = normalizeTargets(form.targets);
+    const view = currentAllocationView();
+    const targets = normalizeTargets(form.targets, getDimensionKeys(view.dimension));
     if (!targets) return;
-    state.allocation = touchAllocation({ targets, band: normalizeBand(form.band) });
-    saveAllocation(state.allocation);
+    updateCurrentAllocationPlan(view, { targets, band: normalizeBand(form.band) });
     closeAllocationTargetsDialog();
     renderApp();
     showAppMessage(t('allocationTargetsSaved'));
+}
+
+function updateCurrentAllocationPlan(view, plan) {
+    const next = setPlan(state.allocation, view.scope, view.dimension?.id || ASSET_CLASS_DIMENSION, plan);
+    state.allocation = { ...next, updatedAt: new Date().toISOString() };
+    saveAllocation(state.allocation);
 }
 
 function confirmClearAllocationTargets() {
@@ -1228,12 +1282,198 @@ function confirmClearAllocationTargets() {
         message: t('allocationClearMessage'),
         confirmLabel: t('allocationClearTargets'),
         onConfirm: () => {
-            state.allocation = touchAllocation({ targets: null });
-            saveAllocation(state.allocation);
+            const view = currentAllocationView();
+            updateCurrentAllocationPlan(view, { targets: null, band: view.plan.band });
             renderApp();
             showAppMessage(t('allocationTargetsCleared'));
         }
     });
+}
+
+// Dimension editor. Rows keep their category id across renames and reordering, so assignments and
+// targets follow the category, not its name. New rows get an id only on save.
+let editingDimensionId = '';
+
+function openAllocationDimensionDialog(dimension) {
+    if (!dimension && state.allocation.dimensions.length >= DIMENSION_LIMITS.dimensions) return;
+    editingDimensionId = dimension?.id || '';
+    document.getElementById('allocationDimensionTitle').textContent = t(dimension ? 'allocationDimensionEditTitle' : 'allocationDimensionNewTitle');
+    document.getElementById('allocationDimensionNameInput').value = dimension?.name || '';
+    const categories = dimension?.categories.length ? dimension.categories : [{ id: '', name: '' }, { id: '', name: '' }];
+    document.getElementById('allocationCategoryList').innerHTML = categories.map(renderAllocationCategoryRow).join('');
+    document.getElementById('allocationDeleteDimensionBtn').hidden = !dimension;
+    updateAllocationDimensionForm();
+    openDialog('allocationDimensionDialog');
+    requestAnimationFrame(() => document.getElementById('allocationDimensionNameInput')?.focus());
+}
+
+function renderAllocationCategoryRow(category) {
+    return `
+        <li class="alloc-category-row" data-category-id="${escapeHtml(category.id)}">
+            <input type="text" maxlength="20" autocomplete="off" value="${escapeHtml(category.name)}" placeholder="${escapeHtml(t('allocationCategoryPlaceholder'))}" aria-label="${escapeHtml(t('allocationCategoryPlaceholder'))}">
+            <button class="ghost-btn alloc-icon-btn" type="button" data-category-action="up" title="${escapeHtml(t('allocationMoveUp'))}" aria-label="${escapeHtml(t('allocationMoveUp'))}">↑</button>
+            <button class="ghost-btn alloc-icon-btn" type="button" data-category-action="down" title="${escapeHtml(t('allocationMoveDown'))}" aria-label="${escapeHtml(t('allocationMoveDown'))}">↓</button>
+            <button class="ghost-btn alloc-icon-btn" type="button" data-category-action="remove" title="${escapeHtml(t('allocationRemoveCategory'))}" aria-label="${escapeHtml(t('allocationRemoveCategory'))}">×</button>
+        </li>
+    `;
+}
+
+function addAllocationCategoryRow() {
+    const list = document.getElementById('allocationCategoryList');
+    if (list.children.length >= DIMENSION_LIMITS.categories) return;
+    list.insertAdjacentHTML('beforeend', renderAllocationCategoryRow({ id: '', name: '' }));
+    list.lastElementChild?.querySelector('input')?.focus();
+    updateAllocationDimensionForm();
+}
+
+function handleAllocationCategoryAction(event) {
+    const button = event.target.closest('[data-category-action]');
+    if (!button) return;
+    const row = button.closest('.alloc-category-row');
+    const action = button.dataset.categoryAction;
+    if (action === 'remove') row.remove();
+    if (action === 'up' && row.previousElementSibling) row.parentElement.insertBefore(row, row.previousElementSibling);
+    if (action === 'down' && row.nextElementSibling) row.parentElement.insertBefore(row.nextElementSibling, row);
+    updateAllocationDimensionForm();
+}
+
+function readAllocationDimensionForm() {
+    const name = document.getElementById('allocationDimensionNameInput').value.trim();
+    const rows = [...document.querySelectorAll('#allocationCategoryList .alloc-category-row')];
+    const categories = rows.map(row => ({ id: row.dataset.categoryId, name: row.querySelector('input').value.trim() }));
+    const otherNames = new Set(['其他', 'other', t('allocationCategoryOther').toLowerCase()]);
+    const takenNames = new Set(state.allocation.dimensions
+        .filter(dimension => dimension.id !== editingDimensionId)
+        .map(dimension => dimension.name.toLowerCase()));
+    takenNames.add(t('allocationDimensionAssetClass').toLowerCase());
+    const nameValid = name.length > 0 && name.length <= DIMENSION_LIMITS.name && !takenNames.has(name.toLowerCase());
+    const lowered = categories.map(category => category.name.toLowerCase());
+    const categoriesValid = categories.every(category => category.name.length > 0 && category.name.length <= DIMENSION_LIMITS.name && !otherNames.has(category.name.toLowerCase()))
+        && new Set(lowered).size === lowered.length;
+    const countValid = categories.length >= 1 && categories.length <= DIMENSION_LIMITS.categories;
+    return { name, categories, nameValid, categoriesValid, countValid };
+}
+
+function updateAllocationDimensionForm() {
+    const form = readAllocationDimensionForm();
+    const message = !form.nameValid
+        ? t('allocationDimensionNameError')
+        : !form.countValid
+            ? t('allocationCategoryCountError')
+            : !form.categoriesValid ? t('allocationCategoryNameError') : '';
+    document.getElementById('allocationDimensionMessage').textContent = message;
+    document.getElementById('allocationDimensionSaveBtn').disabled = Boolean(message);
+    document.getElementById('allocationAddCategoryBtn').disabled = form.categories.length >= DIMENSION_LIMITS.categories;
+}
+
+function shortAllocationId(prefix) {
+    return createId(prefix).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+}
+
+function saveAllocationDimension(event) {
+    event.preventDefault();
+    const form = readAllocationDimensionForm();
+    if (!form.nameValid || !form.countValid || !form.categoriesValid) {
+        updateAllocationDimensionForm();
+        return;
+    }
+    const dimension = {
+        id: editingDimensionId || shortAllocationId('dim'),
+        name: form.name,
+        categories: form.categories.map(category => ({ id: category.id || shortAllocationId('cat'), name: category.name }))
+    };
+    if (normalizeDimensions([dimension]).length !== 1) return;
+    state.allocation = { ...upsertDimension(state.allocation, dimension), updatedAt: new Date().toISOString() };
+    state.allocationDimension = dimension.id;
+    saveAllocation(state.allocation);
+    persistPreferences();
+    closeDialog('allocationDimensionDialog');
+    renderApp();
+    showAppMessage(t('allocationDimensionSaved'));
+}
+
+function confirmDeleteAllocationDimension() {
+    const dimension = state.allocation.dimensions.find(item => item.id === editingDimensionId);
+    if (!dimension) return;
+    closeDialog('allocationDimensionDialog');
+    showConfirmDialog({
+        eyebrow: 'Allocation Dimension',
+        title: t('allocationDeleteDimensionTitle'),
+        description: t('allocationDeleteDimensionDesc'),
+        message: t('allocationDeleteDimensionMessage', { name: dimension.name }),
+        confirmLabel: t('allocationDeleteDimension'),
+        danger: true,
+        onConfirm: () => {
+            state.allocation = { ...removeDimension(state.allocation, dimension.id), updatedAt: new Date().toISOString() };
+            state.allocationDimension = ASSET_CLASS_DIMENSION;
+            saveAllocation(state.allocation);
+            persistPreferences();
+            renderApp();
+            showAppMessage(t('allocationDimensionDeleted'));
+        }
+    });
+}
+
+// Assignment covers every holding in every account, not just the current scope, because a category
+// belongs to the instrument. Assignments for instruments no longer held are kept untouched.
+function openAllocationAssignDialog() {
+    const dimension = currentAllocationDimension();
+    if (!dimension) return;
+    const list = document.getElementById('allocationAssignList');
+    const { allRows } = buildHoldingsMetrics(state.holdings, state.accounts, state.holdingFilters);
+    const instruments = listInstruments(allRows);
+    const map = state.allocation.assignments[dimension.id] || {};
+    const options = [[OTHER_CATEGORY, t('allocationCategoryOther')], ...dimension.categories.map(category => [category.id, category.name])];
+    document.getElementById('allocationAssignTitle').textContent = t('allocationAssignTitle', { name: dimension.name });
+    document.getElementById('allocationAssignSearch').value = '';
+    list.innerHTML = instruments.length === 0
+        ? `<li class="alloc-muted alloc-assign-empty">${t('allocationAssignEmpty')}</li>`
+        : instruments.map(item => {
+            const selected = map[item.instrumentKey] || OTHER_CATEGORY;
+            const meta = [item.symbol, getAssetClassLabel(item.assetClass), item.accountNames.join('、')].filter(Boolean).join(' · ');
+            const search = `${item.name} ${item.symbol || ''}`.toLowerCase();
+            return `
+                <li class="alloc-assign-item" data-search="${escapeHtml(search)}">
+                    <span class="alloc-assign-name"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(meta)} · ${formatCurrency(item.marketValue, state.amountsHidden)}</small></span>
+                    <select data-instrument-key="${escapeHtml(item.instrumentKey)}" aria-label="${escapeHtml(item.name)}">
+                        ${options.map(([value, label]) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')}
+                    </select>
+                </li>
+            `;
+        }).join('') + `<li class="alloc-muted alloc-assign-empty" data-assign-no-match hidden>${t('allocationAssignNoMatch')}</li>`;
+    openDialog('allocationAssignDialog');
+}
+
+function filterAllocationAssignList(event) {
+    const query = event.target.value.trim().toLowerCase();
+    let visible = 0;
+    document.querySelectorAll('#allocationAssignList .alloc-assign-item').forEach(item => {
+        const match = !query || item.dataset.search.includes(query);
+        item.hidden = !match;
+        if (match) visible += 1;
+    });
+    const noMatch = document.querySelector('#allocationAssignList [data-assign-no-match]');
+    if (noMatch) noMatch.hidden = visible > 0;
+}
+
+function saveAllocationAssignments(event) {
+    event.preventDefault();
+    const dimension = currentAllocationDimension();
+    if (!dimension) return;
+    const map = { ...(state.allocation.assignments[dimension.id] || {}) };
+    document.querySelectorAll('#allocationAssignList select[data-instrument-key]').forEach(select => {
+        const key = select.dataset.instrumentKey;
+        if (select.value === OTHER_CATEGORY) delete map[key];
+        else map[key] = select.value;
+    });
+    const assignments = { ...state.allocation.assignments };
+    if (Object.keys(map).length > 0) assignments[dimension.id] = map;
+    else delete assignments[dimension.id];
+    state.allocation = { ...state.allocation, assignments, updatedAt: new Date().toISOString() };
+    saveAllocation(state.allocation);
+    closeDialog('allocationAssignDialog');
+    renderApp();
+    showAppMessage(t('allocationAssignSaved'));
 }
 
 function normalizeRebalanceMode(mode) {
@@ -1413,11 +1653,10 @@ function deleteAccountNow(accountId) {
     state.accounts = state.accounts.filter(item => item.id !== accountId);
     state.snapshots = state.snapshots.filter(snapshot => snapshot.accountId !== accountId);
     state.holdings = state.holdings.filter(holding => holding.accountId !== accountId);
-    if (state.allocation.excludedAccountIds.includes(accountId)) {
-        state.allocation = touchAllocation({
-            excludedAccountIds: state.allocation.excludedAccountIds.filter(id => id !== accountId)
-        });
+    if (state.allocation.excludedAccountIds.includes(accountId) || state.allocation.plans[accountId]) {
+        state.allocation = { ...removeAllocationAccount(state.allocation, accountId), updatedAt: new Date().toISOString() };
     }
+    if (state.allocationScope === accountId) state.allocationScope = ALL_SCOPE;
     if (state.selectedAccountId === accountId) state.selectedAccountId = state.accounts[0]?.id || '';
     if (state.selectedHighlightAccountId === accountId) state.selectedHighlightAccountId = '';
     persistAll();
@@ -1669,6 +1908,8 @@ function exportData() {
                 holdingView: state.holdingView,
                 accountTrendView: state.accountTrendView,
                 allocationRebalanceMode: state.allocationRebalanceMode,
+                allocationScope: state.allocationScope,
+                allocationDimension: state.allocationDimension,
                 riskScope: state.riskScope,
                 riskSettings: state.riskSettings,
                 currentLang: state.currentLang
@@ -1751,6 +1992,7 @@ function applyImportedData(data) {
     state.holdingView = normalizeHoldingView(data.preferences.holdingView);
     state.accountTrendView = normalizeAccountTrendView(data.preferences.accountTrendView);
     state.allocationRebalanceMode = normalizeRebalanceMode(data.preferences.allocationRebalanceMode);
+    applyAllocationViewPreferences(data.preferences);
     state.selectedAccountId = resolveSelectedAccount(data.preferences.selectedAccountId);
     applyRiskPreferences(data.preferences);
     state.selectedHighlightAccountId = '';
@@ -2472,6 +2714,8 @@ function getCurrentPreferences() {
         holdingView: state.holdingView,
         accountTrendView: state.accountTrendView,
         allocationRebalanceMode: state.allocationRebalanceMode,
+        allocationScope: state.allocationScope,
+        allocationDimension: state.allocationDimension,
         riskScope: state.riskScope,
         riskSettings: state.riskSettings,
         returnsChartOpen: state.returnsChartOpen,
@@ -2521,6 +2765,7 @@ function applyCloudData(data) {
     state.holdingView = normalizeHoldingView(preferences.holdingView);
     state.accountTrendView = normalizeAccountTrendView(preferences.accountTrendView);
     state.allocationRebalanceMode = normalizeRebalanceMode(preferences.allocationRebalanceMode);
+    applyAllocationViewPreferences(preferences);
     state.selectedAccountId = resolveSelectedAccount(preferences.selectedAccountId);
     applyRiskPreferences(preferences);
     state.selectedHighlightAccountId = '';

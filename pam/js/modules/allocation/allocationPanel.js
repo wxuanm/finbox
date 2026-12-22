@@ -1,68 +1,130 @@
 import { state } from '../../config/state.js';
 import { t } from '../../config/i18n.js';
 import { escapeHtml, formatCurrency, formatPercent, formatWeight } from '../../utils/formatter.js';
-import { getAssetClassLabel } from '../holdings/holdingsMetrics.js';
-import { ALLOCATION_CLASSES, buildCashInRebalance, buildDrift, buildFullRebalance } from './allocationMetrics.js';
+import { ALL_SCOPE, ASSET_CLASS_DIMENSION, buildCashInRebalance, buildDrift, buildFullRebalance } from './allocationMetrics.js';
 
 export const REBALANCE_MODES = [
     ['cashIn', 'allocationModeCashIn'],
     ['full', 'allocationModeFull']
 ];
 
-// Expanded class rows survive re-renders (privacy toggle, quote refresh) but not a reload.
+// Expanded class rows survive re-renders (privacy toggle, quote refresh) but not a reload. Keys carry
+// the dimension so the same category id never opens in another dimension.
 const expandedClasses = new Set();
 // The new-money amount is a scratch input: kept across re-renders, never persisted.
 let cashInAmount = '';
+// Labels of the dimension being rendered; set at the top of each render.
+let labelOf = key => key;
 
 // HTML bars, not ECharts: the page must stay usable when the chart CDN fails.
-export function renderAllocationPanel(metrics) {
+// `view`: { metrics, scope, dimension (null for asset class), plan: { targets, band }, labelOf }.
+export function renderAllocationPanel(view) {
+    const { metrics, scope, dimension, plan } = view;
+    labelOf = view.labelOf;
+    const isAll = scope === ALL_SCOPE;
     const targetsBtn = document.getElementById('allocationTargetsBtn');
     if (targetsBtn) targetsBtn.hidden = state.accounts.length === 0;
+    const inclusionBtn = document.getElementById('allocationInclusionBtn');
+    if (inclusionBtn) inclusionBtn.hidden = !isAll;
     const el = document.getElementById('allocationContent');
-    const scope = document.getElementById('allocationScope');
+    const scopeBadge = document.getElementById('allocationScope');
     if (!el) return;
-    if (scope) {
-        scope.textContent = state.accounts.length > 0
-            ? t('allocationScope', { included: metrics.includedCount, total: state.accounts.length })
-            : '';
-        scope.hidden = state.accounts.length === 0;
+    if (scopeBadge) {
+        const account = state.accounts.find(item => item.id === scope);
+        scopeBadge.textContent = state.accounts.length === 0
+            ? ''
+            : isAll
+                ? t('allocationScope', { included: metrics.includedCount, total: state.accounts.length })
+                : account?.name || '';
+        scopeBadge.hidden = state.accounts.length === 0;
     }
 
     if (state.accounts.length === 0) {
         el.innerHTML = renderEmpty(t('allocationNoAccounts'), 'go-asset-data', t('allocationGoAssetData'));
         return;
     }
+    const toolbar = renderToolbar(scope, dimension);
     if (metrics.includedCount === 0) {
-        el.innerHTML = renderEmpty(t('allocationAllExcluded'), 'open-inclusion', t('allocationIncludeAccounts'));
+        el.innerHTML = `${toolbar}${renderEmpty(t('allocationAllExcluded'), 'open-inclusion', t('allocationIncludeAccounts'))}`;
         return;
     }
     if (metrics.totalValue <= 0) {
-        el.innerHTML = `${renderMissingNotice(metrics)}${renderEmpty(t('allocationNoHoldings'), 'go-asset-data', t('allocationGoAssetData'))}`;
+        const accountId = isAll ? '' : scope;
+        el.innerHTML = `${toolbar}${renderMissingNotice(metrics)}${renderEmpty(t('allocationNoHoldings'), 'go-asset-data', t('allocationGoAssetData'), accountId)}`;
         return;
     }
 
-    const { targets, band } = state.allocation;
+    const { targets, band } = plan;
     const drift = buildDrift(metrics.classes, targets, band);
-    const driftByClass = new Map((drift || []).map(item => [item.assetClass, item]));
-    const visibleClasses = metrics.classes.filter(item => item.value > 0 || (targets?.[item.assetClass] || 0) > 0);
+    const driftByKey = new Map((drift || []).map(item => [item.key, item]));
+    const visibleClasses = metrics.classes.filter(item => item.value > 0 || (targets?.[item.key] || 0) > 0);
+    const dimensionKey = dimension?.id || ASSET_CLASS_DIMENSION;
+    const classTitle = dimension ? t('allocationDimensionTitle', { name: dimension.name }) : t('allocationClassTitle');
+    const classNote = dimension ? t('allocationDimensionNote') : t('allocationClassNote');
+    const classActions = dimension ? `
+        <div class="alloc-section-actions">
+            <button class="ghost-btn alloc-small-btn" type="button" data-alloc-action="assign">${t('allocationAssign')}</button>
+            <button class="ghost-btn alloc-small-btn" type="button" data-alloc-action="edit-dimension">${t('allocationEditDimension')}</button>
+        </div>
+    ` : '';
 
     el.innerHTML = `
+        ${toolbar}
         ${renderStats(metrics, drift)}
         ${renderMissingNotice(metrics)}
         <div class="alloc-main${targets ? ' has-targets' : ''}">
             <section class="alloc-section" aria-labelledby="allocClassTitle">
-                <h3 id="allocClassTitle" class="alloc-section-title">${t('allocationClassTitle')}</h3>
-                <ul class="alloc-class-list">${visibleClasses.map(item => renderClassRow(item, driftByClass.get(item.assetClass))).join('')}</ul>
-                <p class="alloc-footnote">${targets ? `${t('allocationBandNote', { absolute: formatBandNumber(band.absolute), relative: formatBandNumber(band.relative) })} ` : ''}${t('allocationClassNote')}</p>
+                <div class="alloc-section-head">
+                    <h3 id="allocClassTitle" class="alloc-section-title">${escapeHtml(classTitle)}</h3>
+                    ${classActions}
+                </div>
+                <ul class="alloc-class-list">${visibleClasses.map(item => renderClassRow(item, driftByKey.get(item.key), dimensionKey)).join('')}</ul>
+                <p class="alloc-footnote">${targets ? `${t('allocationBandNote', { absolute: formatBandNumber(band.absolute), relative: formatBandNumber(band.relative) })} ` : ''}${classNote}</p>
                 ${targets ? '' : renderTargetPrompt()}
             </section>
             ${targets ? renderRebalance(metrics, targets) : ''}
         </div>
-        <section class="alloc-section" aria-labelledby="allocAccountTitle">
-            <h3 id="allocAccountTitle" class="alloc-section-title">${t('allocationAccountTitle')}</h3>
-            ${renderAccountMix(metrics)}
-        </section>
+        ${isAll ? `
+            <section class="alloc-section" aria-labelledby="allocAccountTitle">
+                <h3 id="allocAccountTitle" class="alloc-section-title">${t('allocationAccountTitle')}</h3>
+                ${renderAccountMix(metrics)}
+            </section>
+        ` : ''}
     `;
+}
+
+// Scope chips (all accounts or one) and dimension chips. Each scope × dimension pair has its own
+// targets, so switching either switches the plan shown.
+function renderToolbar(scope, dimension) {
+    const scopeChips = state.accounts.length > 1
+        ? [[ALL_SCOPE, t('allocationScopeAll')], ...state.accounts.map(account => [account.id, account.name])]
+            .map(([value, label]) => chip('data-alloc-scope', value, label, value === scope)).join('')
+        : '';
+    const activeDimension = dimension?.id || ASSET_CLASS_DIMENSION;
+    const dimensionChips = [[ASSET_CLASS_DIMENSION, t('allocationDimensionAssetClass')], ...state.allocation.dimensions.map(item => [item.id, item.name])]
+        .map(([value, label]) => chip('data-alloc-dimension', value, label, value === activeDimension)).join('');
+    const canAdd = state.allocation.dimensions.length < 5;
+    return `
+        <div class="alloc-toolbar">
+            ${scopeChips ? `
+                <div class="alloc-toolbar-row">
+                    <span class="alloc-toolbar-label">${t('allocationScopeLabel')}</span>
+                    <div class="period-switch alloc-chip-switch" role="group" aria-label="${escapeHtml(t('allocationScopeLabel'))}">${scopeChips}</div>
+                </div>
+            ` : ''}
+            <div class="alloc-toolbar-row">
+                <span class="alloc-toolbar-label">${t('allocationDimensionLabel')}</span>
+                <div class="period-switch alloc-chip-switch" role="group" aria-label="${escapeHtml(t('allocationDimensionLabel'))}">
+                    ${dimensionChips}
+                    ${canAdd ? `<button class="period-chip alloc-add-chip" type="button" data-alloc-action="add-dimension">+ ${t('allocationAddDimension')}</button>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function chip(attribute, value, label, active) {
+    return `<button class="period-chip${active ? ' active' : ''}" type="button" ${attribute}="${escapeHtml(value)}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
 }
 
 function renderTargetPrompt() {
@@ -84,7 +146,7 @@ function renderRebalance(metrics, targets) {
         const active = key === mode;
         return `<button class="period-chip${active ? ' active' : ''}" type="button" data-alloc-mode="${key}" aria-pressed="${active}">${t(label)}</button>`;
     }).join('');
-    const rows = plan.rows.filter(row => row.value > 0 || targets[row.assetClass] > 0 || Math.abs(row.trade) > 0.005);
+    const rows = plan.rows.filter(row => row.value > 0 || (targets[row.key] || 0) > 0 || Math.abs(row.trade) > 0.005);
     return `
         <section class="alloc-section alloc-rebalance" aria-labelledby="allocRebalanceTitle">
             <div class="alloc-rebalance-head">
@@ -97,7 +159,7 @@ function renderRebalance(metrics, targets) {
             <div class="alloc-table-wrap">
                 <table class="alloc-table alloc-rebalance-table">
                     <thead><tr>
-                        <th scope="col">${t('assetClass')}</th>
+                        <th scope="col">${t('allocationCategory')}</th>
                         <th scope="col" class="number-cell alloc-current-col">${t('allocationCurrentValue')}</th>
                         <th scope="col" class="number-cell alloc-target-col">${t('allocationTargetValue')}</th>
                         <th scope="col" class="number-cell">${t('allocationAdjustment')}</th>
@@ -105,7 +167,7 @@ function renderRebalance(metrics, targets) {
                     </tr></thead>
                     <tbody>${rows.map(row => `
                         <tr>
-                            <th scope="row">${getAssetClassLabel(row.assetClass)}</th>
+                            <th scope="row">${escapeHtml(labelOf(row.key))}</th>
                             <td class="number-cell alloc-current-col">${formatCurrency(row.value, state.amountsHidden)}</td>
                             <td class="number-cell alloc-target-col">${formatCurrency(row.targetValue, state.amountsHidden)}</td>
                             <td class="number-cell">${renderTrade(row.trade)}</td>
@@ -121,7 +183,7 @@ function renderRebalance(metrics, targets) {
 
 function renderCashInSummary(plan) {
     const blocked = plan.blocked.length > 0
-        ? `<p class="alloc-rebalance-warning">${t('allocationBlocked', { classes: plan.blocked.map(getAssetClassLabel).join('、') })}</p>`
+        ? `<p class="alloc-rebalance-warning">${t('allocationBlocked', { classes: plan.blocked.map(key => labelOf(key)).join('、') })}</p>`
         : '';
     const required = plan.required > 0.005
         ? t('allocationRequired', { value: formatCurrency(plan.required, state.amountsHidden) })
@@ -153,7 +215,7 @@ function formatBandNumber(value) {
     return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 }
 
-export function bindAllocationPanel({ onGoToAccount, onOpenInclusion, onOpenTargets, onModeChange, onRender }) {
+export function bindAllocationPanel({ onGoToAccount, onOpenInclusion, onOpenTargets, onModeChange, onScopeChange, onDimensionChange, onAddDimension, onEditDimension, onAssign, onRender }) {
     const content = document.getElementById('allocationContent');
     // Re-rendering on every keystroke would rebuild the input and drop focus, so the amount input
     // re-renders on change (blur or Enter) and the rest of the panel follows.
@@ -177,13 +239,23 @@ export function bindAllocationPanel({ onGoToAccount, onOpenInclusion, onOpenTarg
             onModeChange(mode.dataset.allocMode);
             return;
         }
+        const scope = event.target.closest('[data-alloc-scope]');
+        if (scope) {
+            onScopeChange(scope.dataset.allocScope);
+            return;
+        }
+        const dimension = event.target.closest('[data-alloc-dimension]');
+        if (dimension) {
+            onDimensionChange(dimension.dataset.allocDimension);
+            return;
+        }
         const toggle = event.target.closest('[data-alloc-toggle]');
         if (toggle) {
-            const assetClass = toggle.dataset.allocToggle;
+            const key = toggle.dataset.allocToggle;
             const row = toggle.closest('.alloc-class-row');
-            const isOpen = !expandedClasses.has(assetClass);
-            if (isOpen) expandedClasses.add(assetClass);
-            else expandedClasses.delete(assetClass);
+            const isOpen = !expandedClasses.has(key);
+            if (isOpen) expandedClasses.add(key);
+            else expandedClasses.delete(key);
             row?.classList.toggle('expanded', isOpen);
             toggle.setAttribute('aria-expanded', String(isOpen));
             row?.querySelector('.alloc-holdings')?.toggleAttribute('hidden', !isOpen);
@@ -193,6 +265,9 @@ export function bindAllocationPanel({ onGoToAccount, onOpenInclusion, onOpenTarg
         if (!action) return;
         if (action.dataset.allocAction === 'open-inclusion') onOpenInclusion();
         if (action.dataset.allocAction === 'open-targets') onOpenTargets();
+        if (action.dataset.allocAction === 'add-dimension') onAddDimension();
+        if (action.dataset.allocAction === 'edit-dimension') onEditDimension();
+        if (action.dataset.allocAction === 'assign') onAssign();
         if (action.dataset.allocAction === 'go-asset-data') onGoToAccount(action.dataset.accountId || '');
     });
 }
@@ -215,7 +290,7 @@ function renderStats(metrics, drift) {
             t('allocationLargestDrift'),
             formatDrift(largest.drift),
             largest.status === 'ok' ? '' : 'warning',
-            `${getAssetClassLabel(largest.assetClass)} · ${t(STATUS_LABELS[largest.status])}`
+            `${escapeHtml(labelOf(largest.key))} · ${t(STATUS_LABELS[largest.status])}`
         ] : null
     ].filter(Boolean);
     return `
@@ -251,10 +326,11 @@ function formatDrift(drift) {
     return `${formatPercent(drift, 2).replace('%', '')} ${t('allocationPp')}`;
 }
 
-function renderClassRow(item, drift) {
-    const isOpen = expandedClasses.has(item.assetClass);
-    const label = getAssetClassLabel(item.assetClass);
-    const holdingsId = `allocHoldings-${item.assetClass}`;
+function renderClassRow(item, drift, dimensionKey) {
+    const expandKey = `${dimensionKey}:${item.key}`;
+    const isOpen = expandedClasses.has(expandKey);
+    const label = escapeHtml(labelOf(item.key));
+    const holdingsId = `allocHoldings-${dimensionKey}-${item.key}`;
     const hasHoldings = item.holdings.length > 0;
     // The band is drawn on the same 0-100% scale as the bar, clipped to the track.
     const band = drift ? `
@@ -287,7 +363,7 @@ function renderClassRow(item, drift) {
     }
     return `
         <li class="alloc-class-row${isOpen ? ' expanded' : ''}${drift ? ' with-target' : ''}">
-            <button class="alloc-class-toggle" type="button" data-alloc-toggle="${item.assetClass}" aria-expanded="${isOpen}" aria-controls="${holdingsId}">
+            <button class="alloc-class-toggle" type="button" data-alloc-toggle="${escapeHtml(expandKey)}" aria-expanded="${isOpen}" aria-controls="${holdingsId}">
                 ${head}
                 <svg class="alloc-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -319,14 +395,14 @@ function renderClassRow(item, drift) {
 // A weight table rather than stacked bars: an account can hold any subset of classes, so any two
 // class colors could sit side by side, and no five-hue set separates every pair for CVD readers.
 function renderAccountMix(metrics) {
-    const visibleClasses = ALLOCATION_CLASSES.filter(assetClass => metrics.classes.some(item => item.assetClass === assetClass && item.value > 0));
-    const header = visibleClasses.map(assetClass => `<th scope="col" class="number-cell">${getAssetClassLabel(assetClass)}</th>`).join('');
+    const visibleClasses = metrics.classes.filter(item => item.value > 0).map(item => item.key);
+    const header = visibleClasses.map(key => `<th scope="col" class="number-cell">${escapeHtml(labelOf(key))}</th>`).join('');
     const mixRows = metrics.accountMix.map(entry => `
         <tr>
             <th scope="row">${escapeHtml(entry.account.name)}</th>
             <td class="number-cell alloc-account-total">${formatCurrency(entry.value, state.amountsHidden)}</td>
-            ${visibleClasses.map(assetClass => {
-                const cell = entry.classes.find(item => item.assetClass === assetClass);
+            ${visibleClasses.map(key => {
+                const cell = entry.classes.find(item => item.key === key);
                 return cell?.value > 0
                     ? `<td class="number-cell"><span class="alloc-cell" style="--alloc-weight:${barWidth(cell.weight)}">${formatWeight(cell.weight)}</span></td>`
                     : '<td class="number-cell alloc-muted">-</td>';
@@ -354,12 +430,12 @@ function renderAccountMix(metrics) {
     `;
 }
 
-function renderEmpty(message, action, label) {
+function renderEmpty(message, action, label, accountId = '') {
     return `
         <div class="empty-state alloc-empty">
             <div>
                 <p>${message}</p>
-                <button class="primary-btn" type="button" data-alloc-action="${action}">${label}</button>
+                <button class="primary-btn" type="button" data-alloc-action="${action}"${accountId ? ` data-account-id="${escapeHtml(accountId)}"` : ''}>${label}</button>
             </div>
         </div>
     `;
