@@ -297,7 +297,7 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 - On a custom dimension the section head reads `<维度>分布` with `归类持仓` and `编辑维度` actions, and the footnote explains instrument-level assignment and `其他`.
 - `设置目标` edits the plan of the current scope × dimension; its title names both (`设置目标 · 成长账户 · 风格`). Clearing targets clears that plan only.
 - Dimension dialog: name, ordered category list (rename, move up/down, remove, add up to 12), live validation, `删除维度` for existing dimensions.
-- Assignment dialog: every held instrument across all accounts (merged as in class rows) with name, code, type, accounts, and amount (masked under privacy), a category select defaulting to `其他`, and a name/code search. Changes apply on save.
+- Assignment dialog: in the all-accounts scope, every held instrument across all accounts (merged as in class rows) with name, code, type, accounts, and amount; in a single-account scope, only that account's holdings with that account's amounts, the account named in the title, and a note that the category still applies to the same instrument in other accounts. Each row has a category select defaulting to `其他` and the list has a name/code search; amounts are masked under privacy. Saving changes only the listed instruments.
 
 ## Persistence, Sync, And Backup
 

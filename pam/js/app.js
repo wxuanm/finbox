@@ -1414,23 +1414,30 @@ function confirmDeleteAllocationDimension() {
     });
 }
 
-// Assignment covers every holding in every account, not just the current scope, because a category
-// belongs to the instrument. Assignments for instruments no longer held are kept untouched.
+// In the all-accounts scope the list covers every account; in a single-account scope only that
+// account's holdings, with its own amounts. A category still belongs to the instrument, so saving here
+// also moves the same instrument in other accounts. Instruments not listed are left untouched.
 function openAllocationAssignDialog() {
     const dimension = currentAllocationDimension();
     if (!dimension) return;
     const list = document.getElementById('allocationAssignList');
+    state.allocationScope = normalizeAllocationScope(state.allocationScope);
+    const scope = state.allocationScope;
+    const account = scope === ALL_SCOPE ? null : state.accounts.find(item => item.id === scope);
     const { allRows } = buildHoldingsMetrics(state.holdings, state.accounts, state.holdingFilters);
-    const instruments = listInstruments(allRows);
+    const instruments = listInstruments(account ? allRows.filter(row => row.accountId === account.id) : allRows);
     const map = state.allocation.assignments[dimension.id] || {};
     const options = [[OTHER_CATEGORY, t('allocationCategoryOther')], ...dimension.categories.map(category => [category.id, category.name])];
-    document.getElementById('allocationAssignTitle').textContent = t('allocationAssignTitle', { name: dimension.name });
+    document.getElementById('allocationAssignTitle').textContent = account
+        ? t('allocationAssignTitleAccount', { name: dimension.name, account: account.name })
+        : t('allocationAssignTitle', { name: dimension.name });
+    document.getElementById('allocationAssignDesc').textContent = t(account ? 'allocationAssignDescAccount' : 'allocationAssignDesc');
     document.getElementById('allocationAssignSearch').value = '';
     list.innerHTML = instruments.length === 0
         ? `<li class="alloc-muted alloc-assign-empty">${t('allocationAssignEmpty')}</li>`
         : instruments.map(item => {
             const selected = map[item.instrumentKey] || OTHER_CATEGORY;
-            const meta = [item.symbol, getAssetClassLabel(item.assetClass), item.accountNames.join('、')].filter(Boolean).join(' · ');
+            const meta = [item.symbol, getAssetClassLabel(item.assetClass), account ? '' : item.accountNames.join('、')].filter(Boolean).join(' · ');
             const search = `${item.name} ${item.symbol || ''}`.toLowerCase();
             return `
                 <li class="alloc-assign-item" data-search="${escapeHtml(search)}">
