@@ -26,6 +26,8 @@ export function renderAllocationPanel(view) {
     if (targetsBtn) targetsBtn.hidden = state.accounts.length === 0;
     const inclusionBtn = document.getElementById('allocationInclusionBtn');
     if (inclusionBtn) inclusionBtn.hidden = !isAll;
+    const backtestBtn = document.getElementById('allocationBacktestBtn');
+    if (backtestBtn) backtestBtn.hidden = !(metrics.totalValue > 0);
     const el = document.getElementById('allocationContent');
     const scopeBadge = document.getElementById('allocationScope');
     if (!el) return;

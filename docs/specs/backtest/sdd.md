@@ -43,6 +43,7 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
   - Charts: cumulative return (with zoom), drawdown, annual returns.
   - Tables: returns by year, and per-asset start weight and amount, end weight and amount, and period return.
 - Notices for late-listed assets and for aligned start dates. Errors for failed assets.
+- Portfolio import from a URL fragment (sent by PAM's allocation view), confirmed through a banner before anything changes. See Portfolio Import.
 - Chinese/English UI, light/dark theme, desktop and phone layouts.
 
 ### Out Of Scope
@@ -51,8 +52,8 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 - Intraday or non-close execution.
 - Markets other than A-shares and on-feed funds (HK, US, bonds as individual securities).
 - Total-return benchmark indices.
-- Importing holdings from PAM.
-- Shareable URLs and cloud sync.
+- Reading PAM storage or importing PAM backup files; portfolios arrive only through the URL fragment, which carries weights and never amounts.
+- Shareable URLs for the backtest's own config, and cloud sync.
 
 ### Core User Stories
 
@@ -92,6 +93,19 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 ```js
 { start: 'YYYY-MM-DD', end: 'YYYY-MM-DD', initialAmount: 100000, riskFree: 0 /* % */, benchmark: '000300' | '' }
 ```
+
+### Portfolio Import
+
+```text
+/backtest/#import=<base64url(UTF-8 JSON)>
+{ v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name? }] }] }
+```
+
+- Read once on boot and on `hashchange` (a link pasted into an open tab), then removed from the address bar with `history.replaceState`, so a reload or a copied URL never imports twice.
+- Untrusted input: only `v: 1` is accepted; at most 3 portfolios and 20 assets each; only `CN`/`Fund`, six-digit codes, weights in (0, 100] rounded to two decimals, unique per portfolio; unknown rebalance modes become `none`; names lose control characters and angle brackets and are cut to 40 characters. Portfolios left with no assets are dropped. A fragment that fails these rules, or is over 16,000 characters, shows `链接中的组合无法读取，已忽略。`.
+- Nothing changes until the user acts on the banner above the portfolio cards: `替换当前组合`, `追加` (disabled when the total would exceed 3), or `忽略`. Appending collapses the existing cards so the new ones are in view. The banner repeats the survivorship-bias note.
+- Asset names from the import fill `state.names` only where the API has not already resolved one, so the editor shows them before the first run.
+- The applied portfolios go through the normal sanitizers and run validation, and persist like hand-entered ones.
 
 ### Benchmarks
 
@@ -177,6 +191,7 @@ See `technical-design.md`.
 - A late-listed asset produces a notice, and every result starts on the same date.
 - Selecting "None" as benchmark removes the benchmark row, line, and bars.
 - Config, theme, and language survive a reload.
+- An `#import=` link shows the banner, is cleared from the address bar, and changes no portfolio until replace or append; append is disabled when it would exceed 3 portfolios; a malformed link shows the invalid notice.
 
 ### Data Acceptance
 

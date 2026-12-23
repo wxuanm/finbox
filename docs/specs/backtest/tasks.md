@@ -37,5 +37,5 @@
 - [ ] Regular contributions (DCA) and transaction-cost assumptions.
 - [ ] Total-return benchmark indices (e.g. 沪深300全收益).
 - [ ] Shareable URL encoding of portfolios.
-- [ ] Optional import of current PAM holdings via a user-exported JSON file (no shared code or storage).
+- [x] Import portfolios from PAM's allocation view through a versioned `#import=` URL fragment (no shared code or storage); see SDD Portfolio Import.
 - [ ] Edge caching of `/api/history` with the Cache API.

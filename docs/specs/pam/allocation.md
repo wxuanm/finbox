@@ -4,7 +4,7 @@
 
 - Module: 资产配置 top-level workspace view
 - Parent tool: PAM
-- Status: P1, P2, and P3 (custom dimensions, per-account targets) implemented
+- Status: P1, P2, P3 (custom dimensions, per-account targets), and the backtest handoff implemented
 - First release focus: cross-account allocation by the existing holding asset classes, target weights, drift, and rebalancing amounts
 
 ## Product Goal
@@ -299,6 +299,32 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 - Dimension dialog: name, ordered category list (rename, move up/down, remove, add up to 12), live validation, `删除维度` for existing dimensions.
 - Assignment dialog: in the all-accounts scope, every held instrument across all accounts (merged as in class rows) with name, code, type, accounts, and amount, saving the shared default; in a single-account scope, only that account's holdings with that account's amounts, the account named in the title, the account's own choice shown (falling back to the shared one), and saving writing overrides for that account only. Each row has a category select defaulting to `其他` and the list has a name/code search; amounts are masked under privacy. Saving changes only the listed instruments.
 
+## Backtest Handoff
+
+`回测` in the allocation header (shown when the current scope holds value) opens a preview dialog that turns the current scope × dimension into up to two Backtest portfolios and opens `/backtest/` in a new tab. The two tools share no code or storage; they agree only on the URL fragment contract below.
+
+### Portfolios
+
+- `当前持仓`: every instrument in the scope, weighted by market value (instruments merged across accounts as in the class rows), rebalance `none`.
+- `目标配置`: built only when the scope × dimension has targets. Each category's target weight is split over the category's holdings by their market value inside the category, rebalance `quarterly`. Weight never leaves its category: in `剔除` mode an unpriceable holding hands its share to the priceable holdings of the same category.
+- Backtestable means market `CN` or `Fund` with a six-digit symbol. Cash-market rows, and manually priced rows classed `cash`, become the Backtest's implicit cash leg (100% minus the asset weights).
+- Everything else (the `Other` market, symbols that are not six digits) is unsupported. The dialog lists it with its share and offers `剔除，其余按比例放大` (default) or `按现金处理`. The choice is a scratch setting, never persisted.
+- A category with a target but no holdings has no instrument to test. On the asset-class dimension a `cash` target becomes cash; any other is dropped or counted as cash by the same choice, and the dialog names the categories.
+- Each portfolio keeps at most 20 assets (the Backtest limit), largest first; the rest are dropped or counted as cash by the same choice, with a notice.
+- Weights are rounded to two decimals with largest-remainder rounding over the assets and cash, so the assets plus cash total exactly 100%. An asset that rounds to 0.00% is left in cash.
+- The dialog shows each portfolio's asset count and coverage (share of its weight that reached a backtestable asset or cash), its assets and cash in an expandable table, the stale-price share when there is one, and a survivorship-bias note: today's holdings tend to be past winners, so the result is for comparing allocations, not a return forecast.
+
+### Handoff contract (v1)
+
+```text
+/backtest/#import=<base64url(UTF-8 JSON)>
+{ v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name }] }] }
+```
+
+- Only weights, codes, and display names travel, never amounts; amount privacy therefore needs no masking here. The fragment is not sent to the server or written to its logs.
+- `在回测中打开` is a plain `<a target="_blank" rel="noopener">`, so popup blockers do not interfere and middle-click works. Its `href` is rebuilt whenever the dialog re-renders.
+- Backtest-side parsing and the import banner are specified in `docs/specs/backtest/sdd.md`.
+
 ## Persistence, Sync, And Backup
 
 - Local cache `pam:v1:allocation`; cloud domain `allocation` in `/api/pam/data`, stored as one JSON document per owner in D1 table `pam_allocation (owner_id PRIMARY KEY, data, updated_at)` from migration `0004_pam_allocation.sql`, with an owner foreign key that cascades. Writes follow the existing domain replacement guarded by `revision`, so allocation and preferences writes never touch each other. The key is part of the browser cache that is cleared when the signed-in user changes.
@@ -309,6 +335,7 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 
 ## Implementation Notes
 
+- Backtest handoff: `backtestLink.js` (pure: `buildBacktestPortfolios`, `buildBacktestHash`; same no-DOM, no-`state`, no-i18n rule as `allocationMetrics.js`) and `backtestDialog.js` (preview dialog render and bind). `app.js` supplies the current view through `currentAllocationBacktestView()` and calls `refreshBacktestDialog()` on each render so an open dialog follows language and data changes.
 - Folder `pam/js/modules/allocation/`: `allocationMetrics.js` (pure calculations and data rules: metrics, normalization, `suggestTargets`, `buildDrift`, `buildFullRebalance`, `buildCashInRebalance`, plus P3 `buildCategorizer`, `getDimensionKeys`, `getPlan`/`setPlan`, `upsertDimension`/`removeDimension`, `isCanonicalAllocationExtension`), `allocationPanel.js` (render and bind, including the toolbar and rebalance panel), and `storage.js` (load and save). The inclusion, targets, dimension, and assignment dialogs are static markup in `index.html` with handlers in `app.js` beside the other dialogs.
 - Metrics and plans work on generic category keys (`key` on each class item); the caller passes `keys`, `categorize`, and `scopeAccountId`, and a `labelOf` for display.
 - `allocationMetrics.js` takes rows, accounts, snapshots, and the exclusion list as arguments. It must not import DOM helpers, `state.js`, `i18n.js`, or `formatter.js`, and must not read the local date: `functions/api/pam/[[path]].js` imports its normalizers for validation, and P3 may import it to record class values with auto snapshots. Stale flags are computed by the caller with `isStalePrice` and passed in on each row as `stale`.
@@ -349,3 +376,12 @@ P3
 - Removing a category keeps every plan summing to 100% (its target moves to `其他`); deleting a dimension or an account removes the plans that used it.
 - The server rejects non-canonical dimensions, assignments, or plans, and a write from a pre-P3 browser keeps the stored ones.
 - Scope and dimension choices persist across reload as preferences.
+
+Backtest handoff
+
+- `回测` is hidden when the scope holds no value; with nothing backtestable the dialog says so and the open link is disabled.
+- `当前持仓` weights equal backtestable market value over scope value (`剔除` rescales the rest; `按现金处理` adds the excluded share to cash). Assets plus cash total exactly 100.00%.
+- `目标配置` gives each category its target weight split by in-category market value; a category's unpriceable share stays in that category in `剔除` mode; a `cash` target with no cash holdings becomes cash.
+- Without targets only `当前持仓` is sent. More than 20 assets keeps the 20 largest with a notice.
+- The link opens Backtest in a new tab with the portfolios, names, and rebalance modes intact, and the dialog closes.
+

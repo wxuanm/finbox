@@ -19,6 +19,7 @@ backtest/
    ├─ api/historyApi.js      # /api/history client, 25-item chunks, in-memory cache
    ├─ config/
    │  ├─ i18n.js             # zh/en strings + t(lang, key, values)
+   │  ├─ importLink.js       # Parses and strips the #import= fragment (PAM handoff)
    │  └─ state.js            # Runtime state, defaults, sanitizers, benchmarks list
    ├─ engine/
    │  ├─ backtestEngine.js   # runBacktest(): calendar, forward fill, rebalancing
@@ -61,7 +62,7 @@ state = {
 ## Boot Flow
 
 1. The inline head script reads `backtest:v1:preferences` and sets `data-theme="dark"` before CSS paints.
-2. `app.js` applies theme and language, renders params and portfolio cards, then the empty results state.
+2. `app.js` reads and strips any `#import=` fragment into `pendingImport`, applies theme and language, renders params, portfolio cards, the import banner, then the empty results state.
 3. ECharts loads in the background (cdnjs, then unpkg, 10 s per source). Load failure never blocks the page.
 
 ## Run Flow

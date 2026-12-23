@@ -142,6 +142,12 @@ P2: Targets and rebalancing
 - [x] Validate targets and bands on the server with the shared normalizers from `allocationMetrics.js`.
 - [x] Verify: calculations against hand-checked examples (minimum new money, no overshoot below it, trades summing to 0, blocked class); through `wrangler pages dev`, server acceptance of P1- and P2-shaped data and rejection of broken targets/bands; dialog validation, drift and status, both modes, mode and targets across reload and cloud, privacy, English, dark theme, 1000px stacking, and 390/360px phones with no page scroll or clipping.
 
+Backtest handoff
+
+- [x] Add pure `backtestLink.js`: current and target portfolios, unsupported/unfunded/over-20 handling in `drop` or `cash` mode, largest-remainder weights, and the v1 `#import=` fragment.
+- [x] Add the `回测` header action and preview dialog (`backtestDialog.js`) with coverage, exclusions, and a survivorship-bias note; open Backtest through a plain new-tab link.
+- [x] Verify: weights against hand-checked examples (target split within category, unfunded bond, cash target, 25-asset cap, thirds rounding to 100.00); through `wrangler pages dev`, PAM → Backtest replace/append, a backtest run on the imported portfolios, English, and 1280px / 390px layouts.
+
 ## Phase 14: Risk Exposure
 
 Spec: `docs/specs/pam/risk-exposure.md`.

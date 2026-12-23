@@ -20,6 +20,7 @@ import { resizeHoldingChart } from './modules/holdings/holdingsChartShared.js';
 import { ALL_SCOPE, ASSET_CLASS_DIMENSION, DIMENSION_LIMITS, OTHER_CATEGORY, assignmentKey, buildAllocationMetrics, buildCategorizer, getDimensionKeys, getPlan, isTargetSumValid, listInstruments, normalizeAllocation, normalizeBand, normalizeDimensions, normalizeTargets, removeAllocationAccount, removeDimension, setPlan, suggestTargets, upsertDimension } from './modules/allocation/allocationMetrics.js';
 import { REBALANCE_MODES, bindAllocationPanel, renderAllocationPanel } from './modules/allocation/allocationPanel.js';
 import { loadAllocation, saveAllocation } from './modules/allocation/storage.js';
+import { bindBacktestDialog, openBacktestDialog, refreshBacktestDialog } from './modules/allocation/backtestDialog.js';
 import { DEFAULT_RISK_SETTINGS, buildPositionRisk, buildRiskMetrics, normalizeRiskSettings, normalizeStopPrice } from './modules/risk/riskExposure.js';
 import { bindRiskPanel, renderRiskPanel } from './modules/risk/riskPanel.js';
 import { escapeHtml, formatCurrency, formatPrice, formatWeight, todayKey } from './utils/formatter.js';
@@ -472,6 +473,8 @@ function bindEvents() {
         closeAllocationInclusionDialog();
     });
     document.getElementById('allocationTargetsBtn')?.addEventListener('click', openAllocationTargetsDialog);
+    document.getElementById('allocationBacktestBtn')?.addEventListener('click', openBacktestDialog);
+    bindBacktestDialog(currentAllocationBacktestView);
     document.getElementById('allocationTargetsForm')?.addEventListener('submit', saveAllocationTargets);
     document.getElementById('allocationTargetsForm')?.addEventListener('input', updateAllocationTargetsForm);
     document.getElementById('allocationFillCurrentBtn')?.addEventListener('click', fillAllocationTargetsFromCurrent);
@@ -906,6 +909,7 @@ function renderApp() {
     renderSnapshotTable();
     renderHoldingsPanel(holdingsMetrics);
     renderAllocationPanel(currentAllocationView(holdingsMetrics.allRows));
+    refreshBacktestDialog();
     renderRiskPanel(currentRiskMetrics(holdingsMetrics.allRows));
     renderCloudSyncStatus();
     syncStickyHeaderOffset();
@@ -1168,6 +1172,19 @@ function currentAllocationView(allRows = null) {
     });
     const plan = getPlan(state.allocation, scope, dimension?.id || ASSET_CLASS_DIMENSION);
     return { metrics, scope, dimension, plan, labelOf: allocationLabeler(dimension) };
+}
+
+// The allocation view plus the labels the backtest preview needs.
+function currentAllocationBacktestView() {
+    const view = currentAllocationView();
+    const account = state.accounts.find(item => item.id === view.scope);
+    return {
+        ...view,
+        scopeLabel: account?.name || t('allocationScopeAll'),
+        dimensionLabel: view.dimension?.name || t('allocationDimensionAssetClass'),
+        // Only the asset-class dimension has a category that means cash.
+        cashKey: view.dimension ? null : 'cash'
+    };
 }
 
 function openAllocationTargetsDialog() {

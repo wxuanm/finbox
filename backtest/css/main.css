@@ -557,6 +557,55 @@ select:focus {
     background: var(--warning-bg);
 }
 
+/* Portfolios handed over from another tool (PAM allocation) */
+.import-banner {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--primary-ring);
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    font-size: 13px;
+    color: var(--text-color);
+}
+
+.import-banner.error {
+    border-color: transparent;
+    background: var(--warning-bg);
+    color: var(--warning-color);
+}
+
+.import-banner p {
+    margin: 0;
+}
+
+.import-banner strong {
+    color: var(--heading-color);
+}
+
+.import-banner .import-bias {
+    color: var(--muted-text);
+    font-size: 12px;
+}
+
+.import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.import-actions .primary-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.import-actions .ghost-btn {
+    height: 34px;
+}
+
 .empty-state {
     margin: 0;
     padding: 48px 12px;

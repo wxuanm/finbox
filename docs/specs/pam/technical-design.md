@@ -41,6 +41,8 @@ pam/
    │  ├─ allocation/
    │  │  ├─ allocationMetrics.js
    │  │  ├─ allocationPanel.js
+   │  │  ├─ backtestDialog.js
+   │  │  ├─ backtestLink.js
    │  │  └─ storage.js
    │  ├─ holdings/
    │  │  ├─ holdingsAllocation.js

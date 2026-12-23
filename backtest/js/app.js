@@ -26,6 +26,7 @@ import {
     validatePortfolio
 } from './ui/portfolioEditor.js';
 import { renderResults } from './ui/results.js';
+import { takeImportFromLocation } from './config/importLink.js';
 
 // Tried in order: cdnjs first, unpkg as backup. Each source gets its own timeout.
 const ECHARTS_SOURCES = [
@@ -44,6 +45,8 @@ const PRESET_YEARS = { '1y': 1, '3y': 3, '5y': 5, '10y': 10, max: 25 };
 const CASH_KEY = 'Cash'; // synthetic asset key; cash is never fetched
 
 const els = {};
+// Portfolios handed over in the URL fragment, waiting for the user to replace or append.
+let pendingImport = null;
 
 init();
 
@@ -57,11 +60,14 @@ async function init() {
     els.amount = document.getElementById('initialAmount');
     els.riskFree = document.getElementById('riskFree');
     els.benchmark = document.getElementById('benchmark');
+    els.importBanner = document.getElementById('importBanner');
+    pendingImport = takeImportFromLocation();
 
     applyTheme();
     applyLanguage();
     renderParams();
     renderPortfolios();
+    renderImportBanner();
     renderResults(els.results);
     bindEvents();
 
@@ -83,6 +89,7 @@ function bindEvents() {
         applyLanguage();
         renderBenchmarkOptions();
         renderPortfolios();
+        renderImportBanner();
         relabelLastRun();
         renderResults(els.results);
     });
@@ -107,6 +114,86 @@ function bindEvents() {
     });
 
     els.runBtn.addEventListener('click', run);
+    // A link pasted into an open tab only changes the fragment, which does not reload the page.
+    window.addEventListener('hashchange', () => {
+        const incoming = takeImportFromLocation();
+        if (!incoming) return;
+        pendingImport = incoming;
+        renderImportBanner();
+        els.importBanner.scrollIntoView({ block: 'nearest' });
+    });
+    els.importBanner.addEventListener('click', event => {
+        const button = event.target.closest('[data-import-action]');
+        if (button) applyImport(button.dataset.importAction);
+    });
+}
+
+function renderImportBanner() {
+    const lang = state.lang;
+    if (!pendingImport) {
+        els.importBanner.hidden = true;
+        els.importBanner.innerHTML = '';
+        return;
+    }
+    els.importBanner.hidden = false;
+    if (pendingImport.error) {
+        els.importBanner.className = 'import-banner error';
+        els.importBanner.innerHTML = `
+            <p>${escapeOption(t(lang, 'importInvalid'))}</p>
+            <div class="import-actions"><button type="button" class="ghost-btn" data-import-action="dismiss">${escapeOption(t(lang, 'importDismiss'))}</button></div>
+        `;
+        return;
+    }
+    const { portfolios, source } = pendingImport;
+    const canAppend = state.portfolios.length + portfolios.length <= MAX_PORTFOLIOS;
+    const names = portfolios
+        .map((portfolio, i) => `${portfolio.name || t(lang, 'defaultPortfolioName', { n: i + 1 })} (${portfolio.assets.length})`)
+        .join(t(lang, 'listSeparator'));
+    els.importBanner.className = 'import-banner';
+    els.importBanner.innerHTML = `
+        <p><strong>${escapeOption(t(lang, 'importTitle', { count: portfolios.length, source: t(lang, source === 'pam' ? 'importSourcePam' : 'importSourceOther') }))}</strong></p>
+        <p>${escapeOption(t(lang, 'importDesc', { names }))}</p>
+        <p class="import-bias">${escapeOption(t(lang, 'importBias'))}</p>
+        <div class="import-actions">
+            <button type="button" class="primary-btn" data-import-action="replace">${escapeOption(t(lang, 'importReplace'))}</button>
+            <button type="button" class="ghost-btn" data-import-action="append" ${canAppend ? '' : `disabled title="${escapeOption(t(lang, 'importAppendFull', { max: MAX_PORTFOLIOS }))}"`}>${escapeOption(t(lang, 'importAppend'))}</button>
+            <button type="button" class="ghost-btn" data-import-action="dismiss">${escapeOption(t(lang, 'importDismiss'))}</button>
+        </div>
+    `;
+}
+
+// Imported names show in the editor right away; the API replaces them after the next run.
+function applyImport(action) {
+    const incoming = pendingImport;
+    pendingImport = null;
+    if (incoming && !incoming.error && (action === 'replace' || action === 'append')) {
+        const portfolios = incoming.portfolios.map((portfolio, i) => ({
+            ...defaultPortfolio(i + 1),
+            name: portfolio.name,
+            rebalance: portfolio.rebalance,
+            assets: portfolio.assets.map(asset => ({ ...asset }))
+        }));
+        if (action === 'replace') {
+            state.portfolios = portfolios;
+        } else if (state.portfolios.length + portfolios.length <= MAX_PORTFOLIOS) {
+            state.portfolios.forEach(portfolio => {
+                portfolio.collapsed = true; // keep the imported cards in view
+            });
+            state.portfolios.push(...portfolios);
+        } else {
+            pendingImport = incoming;
+            renderImportBanner();
+            return;
+        }
+        Object.entries(incoming.names).forEach(([key, name]) => {
+            if (!state.names[key]) state.names[key] = name;
+        });
+        reindexPortfolios();
+        saveConfig();
+        setRunError('');
+        renderPortfolios();
+    }
+    renderImportBanner();
 }
 
 function handlePortfolioAction(action, portfolio) {
