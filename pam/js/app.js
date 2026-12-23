@@ -17,7 +17,7 @@ import { HOLDING_VIEWS, bindHoldingsPanel, renderHoldingsPanel, resetHoldingForm
 import { fetchQuotes } from './modules/holdings/quoteApi.js';
 import { SNAPSHOT_DATE_REFERENCE_FUNDS, getAccountHoldingMarketValue, resolveReferenceNavDate, resolveSnapshotPrice } from './modules/holdings/snapshotValuation.js';
 import { resizeHoldingChart } from './modules/holdings/holdingsChartShared.js';
-import { ALL_SCOPE, ASSET_CLASS_DIMENSION, DIMENSION_LIMITS, OTHER_CATEGORY, buildAllocationMetrics, buildCategorizer, getDimensionKeys, getPlan, isTargetSumValid, listInstruments, normalizeAllocation, normalizeBand, normalizeDimensions, normalizeTargets, removeAllocationAccount, removeDimension, setPlan, suggestTargets, upsertDimension } from './modules/allocation/allocationMetrics.js';
+import { ALL_SCOPE, ASSET_CLASS_DIMENSION, DIMENSION_LIMITS, OTHER_CATEGORY, assignmentKey, buildAllocationMetrics, buildCategorizer, getDimensionKeys, getPlan, isTargetSumValid, listInstruments, normalizeAllocation, normalizeBand, normalizeDimensions, normalizeTargets, removeAllocationAccount, removeDimension, setPlan, suggestTargets, upsertDimension } from './modules/allocation/allocationMetrics.js';
 import { REBALANCE_MODES, bindAllocationPanel, renderAllocationPanel } from './modules/allocation/allocationPanel.js';
 import { loadAllocation, saveAllocation } from './modules/allocation/storage.js';
 import { DEFAULT_RISK_SETTINGS, buildPositionRisk, buildRiskMetrics, normalizeRiskSettings, normalizeStopPrice } from './modules/risk/riskExposure.js';
@@ -1414,9 +1414,9 @@ function confirmDeleteAllocationDimension() {
     });
 }
 
-// In the all-accounts scope the list covers every account; in a single-account scope only that
-// account's holdings, with its own amounts. A category still belongs to the instrument, so saving here
-// also moves the same instrument in other accounts. Instruments not listed are left untouched.
+// All-accounts scope: one category per instrument, shared by every account (the default). Single-account
+// scope: that account's holdings only, and the choice is stored for that account alone, so the same
+// instrument in other accounts keeps its own category. Instruments not listed are left untouched.
 function openAllocationAssignDialog() {
     const dimension = currentAllocationDimension();
     if (!dimension) return;
@@ -1428,6 +1428,10 @@ function openAllocationAssignDialog() {
     const instruments = listInstruments(account ? allRows.filter(row => row.accountId === account.id) : allRows);
     const map = state.allocation.assignments[dimension.id] || {};
     const options = [[OTHER_CATEGORY, t('allocationCategoryOther')], ...dimension.categories.map(category => [category.id, category.name])];
+    // In a single-account scope the account's own choice wins; otherwise the shared one applies.
+    const selectedFor = item => (account
+        ? (map[assignmentKey(account.id, item.instrumentKey)] || map[item.instrumentKey] || OTHER_CATEGORY)
+        : (map[item.instrumentKey] || OTHER_CATEGORY));
     document.getElementById('allocationAssignTitle').textContent = account
         ? t('allocationAssignTitleAccount', { name: dimension.name, account: account.name })
         : t('allocationAssignTitle', { name: dimension.name });
@@ -1436,13 +1440,13 @@ function openAllocationAssignDialog() {
     list.innerHTML = instruments.length === 0
         ? `<li class="alloc-muted alloc-assign-empty">${t('allocationAssignEmpty')}</li>`
         : instruments.map(item => {
-            const selected = map[item.instrumentKey] || OTHER_CATEGORY;
+            const selected = selectedFor(item);
             const meta = [item.symbol, getAssetClassLabel(item.assetClass), account ? '' : item.accountNames.join('、')].filter(Boolean).join(' · ');
             const search = `${item.name} ${item.symbol || ''}`.toLowerCase();
             return `
                 <li class="alloc-assign-item" data-search="${escapeHtml(search)}">
                     <span class="alloc-assign-name"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(meta)} · ${formatCurrency(item.marketValue, state.amountsHidden)}</small></span>
-                    <select data-instrument-key="${escapeHtml(item.instrumentKey)}" aria-label="${escapeHtml(item.name)}">
+                    <select data-instrument-key="${escapeHtml(item.instrumentKey)}" data-account-id="${escapeHtml(account?.id || '')}" aria-label="${escapeHtml(item.name)}">
                         ${options.map(([value, label]) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('')}
                     </select>
                 </li>
@@ -1469,8 +1473,12 @@ function saveAllocationAssignments(event) {
     if (!dimension) return;
     const map = { ...(state.allocation.assignments[dimension.id] || {}) };
     document.querySelectorAll('#allocationAssignList select[data-instrument-key]').forEach(select => {
-        const key = select.dataset.instrumentKey;
-        if (select.value === OTHER_CATEGORY) delete map[key];
+        const accountId = select.dataset.accountId;
+        // Account-scoped choices are stored under `accountId|key`. Choosing `other` there is kept as an
+        // explicit override, so it still wins over a shared category.
+        const key = accountId ? assignmentKey(accountId, select.dataset.instrumentKey) : select.dataset.instrumentKey;
+        if (accountId && select.value === OTHER_CATEGORY && map[select.dataset.instrumentKey] === undefined && map[key] === undefined) return;
+        if (!accountId && select.value === OTHER_CATEGORY) delete map[key];
         else map[key] = select.value;
     });
     const assignments = { ...state.allocation.assignments };

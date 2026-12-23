@@ -11,7 +11,7 @@ export const ALLOCATION_CLASSES = ['stock', 'fund', 'bond', 'other', 'cash'];
 export const ASSET_CLASS_DIMENSION = 'assetClass';
 export const OTHER_CATEGORY = 'other';
 export const ALL_SCOPE = 'all';
-export const DIMENSION_LIMITS = Object.freeze({ dimensions: 5, categories: 12, name: 20, assignments: 1000, scopes: 201 });
+export const DIMENSION_LIMITS = Object.freeze({ dimensions: 5, categories: 12, name: 20, assignments: 5000, scopes: 201 });
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -20,6 +20,13 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 export function instrumentKey(row) {
     const symbol = String(row.symbol || '').trim().toUpperCase();
     return symbol ? `${row.market}:${symbol}` : `id:${row.id}`;
+}
+
+// Assignments are per account, so one instrument can sit in different categories in different accounts.
+// A plain instrument key (no `|`) is the shared default written before per-account assignment; an
+// `accountId|instrumentKey` entry overrides it for that account only.
+export function assignmentKey(accountId, key) {
+    return `${accountId}|${key}`;
 }
 
 // Category keys of a dimension in display order; `null` is the built-in asset-class dimension.
@@ -33,8 +40,11 @@ export function buildCategorizer(dimension, assignments) {
     const ids = new Set(dimension.categories.map(category => category.id));
     const map = assignments?.[dimension.id] || {};
     return row => {
-        const id = map[instrumentKey(row)];
-        return ids.has(id) ? id : OTHER_CATEGORY;
+        const own = map[assignmentKey(row.accountId, instrumentKey(row))];
+        if (own === OTHER_CATEGORY) return OTHER_CATEGORY;
+        if (ids.has(own)) return own;
+        const shared = map[instrumentKey(row)];
+        return ids.has(shared) ? shared : OTHER_CATEGORY;
     };
 }
 
@@ -205,8 +215,9 @@ export function normalizeDimensions(value) {
     return dimensions;
 }
 
-// `{ [dimensionId]: { [instrumentKey]: categoryId } }`. Assigning to `other` is the same as not
-// assigning, so such entries are dropped; so are unknown dimensions and categories.
+// `{ [dimensionId]: { [assignmentKey | instrumentKey]: categoryId } }`. A plain instrument key only
+// takes a category; an account entry may also say `other`, which overrides a shared category. Unknown
+// dimensions and categories are dropped.
 export function normalizeAssignments(value, dimensions) {
     const data = isPlainObject(value) ? value : {};
     const result = {};
@@ -215,7 +226,8 @@ export function normalizeAssignments(value, dimensions) {
         if (!isPlainObject(map)) return;
         const categoryIds = new Set(dimension.categories.map(category => category.id));
         const entries = Object.entries(map)
-            .filter(([key, categoryId]) => typeof key === 'string' && key.length > 0 && key.length <= 200 && categoryIds.has(categoryId))
+            .filter(([key, categoryId]) => typeof key === 'string' && key.length > 0 && key.length <= 300
+                && (categoryIds.has(categoryId) || (key.includes('|') && categoryId === OTHER_CATEGORY)))
             .slice(0, DIMENSION_LIMITS.assignments);
         if (entries.length > 0) result[dimension.id] = Object.fromEntries(entries);
     });
@@ -298,7 +310,7 @@ export function upsertDimension(allocation, dimension) {
 
     const kept = new Set(dimension.categories.map(category => category.id));
     const assignments = { ...allocation.assignments };
-    const map = Object.fromEntries(Object.entries(assignments[dimension.id] || {}).filter(([, id]) => kept.has(id)));
+    const map = Object.fromEntries(Object.entries(assignments[dimension.id] || {}).filter(([, id]) => kept.has(id) || id === OTHER_CATEGORY));
     if (Object.keys(map).length > 0) assignments[dimension.id] = map;
     else delete assignments[dimension.id];
 
@@ -337,9 +349,14 @@ export function removeDimension(allocation, dimensionId) {
 export function removeAllocationAccount(allocation, accountId) {
     const plans = clonePlans(allocation.plans);
     delete plans[accountId];
+    const prefix = assignmentKey(accountId, '');
+    const assignments = Object.fromEntries(Object.entries(allocation.assignments || {})
+        .map(([dimensionId, map]) => [dimensionId, Object.fromEntries(Object.entries(map).filter(([key]) => !key.startsWith(prefix)))])
+        .filter(([, map]) => Object.keys(map).length > 0));
     return {
         ...allocation,
         excludedAccountIds: allocation.excludedAccountIds.filter(id => id !== accountId),
+        assignments,
         plans
     };
 }

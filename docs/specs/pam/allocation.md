@@ -252,7 +252,7 @@ With no accounts, every account excluded, or no included holding above 0, the co
 - A **dimension** is one way of splitting the portfolio into mutually exclusive categories. `资产类型` (`assetClass`) is built in and not editable. Users add up to 5 custom dimensions, such as `风格` (成长 / 红利 / 价值) or `策略` (权益1 / 权益2 / 短债).
 - A custom dimension has 1–12 user categories plus a fixed, implicit `其他` (`other`) at the end. Category and dimension names are 1–20 characters, unique case-insensitively within their level; a category cannot be named `其他`/`Other`, and a dimension cannot reuse `资产类型`.
 - Each holding belongs to exactly one category per dimension, so weights always sum to 100% and targets stay meaningful. One holding can have a category in every custom dimension.
-- **Assignment** is per instrument, keyed by `market:SYMBOL` (upper-cased), so the same instrument falls in the same category in every account. A holding without a symbol is keyed by `id:<holdingId>`. An unassigned holding, or one assigned to a deleted category, counts as `其他`. Assignments for instruments no longer held are kept, so a re-bought instrument returns to its category.
+- **Assignment** is keyed by instrument, `market:SYMBOL` (upper-cased); a holding without a symbol is keyed by `id:<holdingId>`. The all-accounts scope writes a shared default that every account inherits. A single-account scope writes an override for that account only, keyed `accountId|<instrument key>`, so the same instrument can sit in different categories in different accounts. An override set to `其他` is kept and beats a shared category. An unassigned holding, or one assigned to a deleted category, counts as `其他`. Assignments for instruments no longer held are kept, so a re-bought instrument returns to its category.
 - **Scope** is `all` (every account minus `excludedAccountIds`) or one account id. A single-account scope ignores the exclusion list, since picking the account is explicit.
 
 ### Data model additions
@@ -273,7 +273,7 @@ With no accounts, every account excluded, or no included holding above 0, the co
 | --- | --- |
 | `dimensions` | At most 5; ids match `[A-Za-z0-9_-]{1,64}` and are not `assetClass`; invalid, duplicate-id, or duplicate-name entries are dropped |
 | `categories` | At most 12 per dimension; ids not `other`; same id and name rules |
-| `assignments` | Only known dimensions and categories; an entry pointing at `other` is dropped (same as unassigned); at most 1000 per dimension |
+| `assignments` | Only known dimensions and categories. A shared (instrument-only) entry must name a category; an `accountId|instrument` override may also name `other`. At most 5000 per dimension |
 | `plans` | Scope `all` or a known account id; dimension `assetClass` or a known dimension; `plans.all.assetClass` is never stored (it is the top-level pair); targets use the dimension's keys (categories + `other`) under the P2 target rules; a plan with no targets and the default band is dropped |
 
 Normalization drops what fails these rules. The server imports `isCanonicalAllocationExtension` and accepts the three fields only when normalizing them changes nothing. A write that omits all three comes from a browser that predates P3: the server copies the stored `dimensions`, `assignments`, and `plans` into it before writing, so a stale cached client cannot erase them (the revision guard still rejects the whole batch if anything changed in between). No D1 migration is needed; `pam_allocation.data` is one JSON document.
@@ -284,7 +284,7 @@ Preferences gain `allocationScope` (`all` or an account id) and `allocationDimen
 
 - Removing a category from a dimension moves its target in every plan into `其他`, and drops assignments to it; adding a category starts it at 0. Every plan therefore still sums to 100%.
 - Deleting a dimension (after in-app confirmation) deletes its assignments and every plan using it, and switches the view to `资产类型`.
-- Deleting an account removes it from `excludedAccountIds` and deletes its per-account plans.
+- Deleting an account removes it from `excludedAccountIds`, deletes its per-account plans, and drops its `accountId|…` overrides. Shared assignments stay.
 
 ### Calculations
 
@@ -297,7 +297,7 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 - On a custom dimension the section head reads `<维度>分布` with `归类持仓` and `编辑维度` actions, and the footnote explains instrument-level assignment and `其他`.
 - `设置目标` edits the plan of the current scope × dimension; its title names both (`设置目标 · 成长账户 · 风格`). Clearing targets clears that plan only.
 - Dimension dialog: name, ordered category list (rename, move up/down, remove, add up to 12), live validation, `删除维度` for existing dimensions.
-- Assignment dialog: in the all-accounts scope, every held instrument across all accounts (merged as in class rows) with name, code, type, accounts, and amount; in a single-account scope, only that account's holdings with that account's amounts, the account named in the title, and a note that the category still applies to the same instrument in other accounts. Each row has a category select defaulting to `其他` and the list has a name/code search; amounts are masked under privacy. Saving changes only the listed instruments.
+- Assignment dialog: in the all-accounts scope, every held instrument across all accounts (merged as in class rows) with name, code, type, accounts, and amount, saving the shared default; in a single-account scope, only that account's holdings with that account's amounts, the account named in the title, the account's own choice shown (falling back to the shared one), and saving writing overrides for that account only. Each row has a category select defaulting to `其他` and the list has a name/code search; amounts are masked under privacy. Saving changes only the listed instruments.
 
 ## Persistence, Sync, And Backup
 
