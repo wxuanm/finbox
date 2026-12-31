@@ -398,9 +398,18 @@ function bindEvents() {
     document.getElementById('amountPrivacyBtn')?.addEventListener('click', toggleAmountPrivacy);
     document.getElementById('cloudSyncStatus')?.addEventListener('click', handleCloudSyncStatusClick);
     document.getElementById('mobileMenuBtn')?.addEventListener('click', toggleMobileActionMenu);
+    document.getElementById('dataTransferBtn')?.addEventListener('click', toggleDataTransferMenu);
     bindAccountFloatingActions();
     document.getElementById('importDataInput')?.addEventListener('change', importData);
-    document.addEventListener('click', closeMobileActionMenu);
+    document.addEventListener('click', () => {
+        closeMobileActionMenu();
+        closeDataTransferMenu();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !document.querySelector('.data-transfer-actions.menu-open')) return;
+        closeDataTransferMenu();
+        document.getElementById('dataTransferBtn')?.focus();
+    });
     document.getElementById('accountForm')?.addEventListener('submit', handleAddAccount);
     document.getElementById('renameAccountForm')?.addEventListener('submit', handleRenameAccount);
     document.getElementById('renameAccountDialog')?.addEventListener('cancel', event => {
@@ -883,6 +892,20 @@ function toggleMobileActionMenu(event) {
 function closeMobileActionMenu() {
     document.querySelector('.mobile-more-actions')?.classList.remove('menu-open');
     document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
+}
+
+// Desktop header: export and import share one button that opens a two-item menu.
+// Clicks on an item bubble to the document listener, which closes the menu.
+function toggleDataTransferMenu(event) {
+    event.stopPropagation();
+    const menu = document.querySelector('.data-transfer-actions');
+    const isOpen = menu?.classList.toggle('menu-open') || false;
+    event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+}
+
+function closeDataTransferMenu() {
+    document.querySelector('.data-transfer-actions')?.classList.remove('menu-open');
+    document.getElementById('dataTransferBtn')?.setAttribute('aria-expanded', 'false');
 }
 
 function renderApp() {

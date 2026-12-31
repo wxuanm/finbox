@@ -374,7 +374,12 @@ button:disabled {
     backdrop-filter: blur(18px);
 }
 
-.mobile-more-actions.menu-open .header-action-menu {
+.data-transfer-actions {
+    position: relative;
+}
+
+.mobile-more-actions.menu-open .header-action-menu,
+.data-transfer-actions.menu-open .header-action-menu {
     display: grid;
     gap: 4px;
 }
