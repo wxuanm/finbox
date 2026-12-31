@@ -1,6 +1,6 @@
 import { state } from '../config/state.js';
 import { t } from '../config/i18n.js';
-import { REBALANCE_MODES } from '../engine/backtestEngine.js';
+import { BAND_LIMITS, REBALANCE_MODES, normalizeBand } from '../engine/backtestEngine.js';
 import { itemKey } from '../api/historyApi.js';
 import { escapeHtml, formatMoney } from '../utils/formatter.js';
 
@@ -9,8 +9,18 @@ const REBALANCE_LABEL_KEYS = {
     none: 'rebalanceNone',
     monthly: 'rebalanceMonthly',
     quarterly: 'rebalanceQuarterly',
-    yearly: 'rebalanceYearly'
+    yearly: 'rebalanceYearly',
+    threshold: 'rebalanceThreshold'
 };
+
+/** Short label for a rebalance mode; `threshold` carries its band, e.g. "阈值 5/25". */
+export function rebalanceLabel(rebalance, band, lang) {
+    if (rebalance === 'threshold') {
+        const safe = normalizeBand(band);
+        return t(lang, 'rebalanceThresholdLabel', { absolute: safe.absolute, relative: safe.relative });
+    }
+    return t(lang, REBALANCE_LABEL_KEYS[rebalance] || 'rebalanceNone');
+}
 
 export function portfolioDisplayName(portfolio, lang) {
     return portfolio.name.trim() || t(lang, 'defaultPortfolioName', { n: portfolio.index });
@@ -102,6 +112,7 @@ export function renderPortfolioEditor(container, portfolio, { canAdd = false, ca
                     </select>
                 </label>
             </div>
+            ${portfolio.rebalance === 'threshold' ? renderBandFields(portfolio, lang) : ''}
             <div class="asset-table" role="table">
                 <div class="asset-row asset-row-head" role="row">
                     <span role="columnheader">${escapeHtml(t(lang, 'market'))}</span>
@@ -134,13 +145,30 @@ function renderSummary(portfolio, total, totalOk, lang) {
         .join(t(lang, 'listSeparator'));
     const meta = [
         t(lang, 'summaryAssets', { count: portfolio.assets.length }),
-        t(lang, REBALANCE_LABEL_KEYS[portfolio.rebalance] || 'rebalanceNone'),
+        rebalanceLabel(portfolio.rebalance, portfolio.band, lang),
         t(lang, 'summaryCash', { cash: cashWeight(portfolio) })
     ].join(' · ');
     return `
         <div class="portfolio-summary">
             <span class="summary-meta ${totalOk ? '' : 'bad'}">${escapeHtml(totalOk ? meta : t(lang, 'errWeightOver', { total }))}</span>
             ${assets ? `<span class="summary-assets" title="${escapeHtml(assets)}">${escapeHtml(assets)}</span>` : ''}
+        </div>`;
+}
+
+// The two band inputs under the name row, shown only in `threshold` mode.
+function renderBandFields(portfolio, lang) {
+    const band = normalizeBand(portfolio.band);
+    const field = (key, labelKey, step) => `
+        <label class="field">
+            <span>${escapeHtml(t(lang, labelKey))}</span>
+            <input type="number" inputmode="decimal" min="${BAND_LIMITS[key][0]}" max="${BAND_LIMITS[key][1]}" step="${step}"
+                data-field="band-${key}" value="${band[key]}">
+        </label>`;
+    return `
+        <div class="band-fields">
+            ${field('absolute', 'bandAbsolute', 0.5)}
+            ${field('relative', 'bandRelative', 5)}
+            <p class="band-help">${escapeHtml(t(lang, 'bandHelp', { absolute: band.absolute, relative: band.relative }))}</p>
         </div>`;
 }
 
@@ -218,7 +246,17 @@ export function bindPortfolioEditor(root, { getPortfolio, onChange, onPortfolioA
         if (!portfolio) return;
         if (target.dataset.field === 'rebalance' && REBALANCE_MODES.includes(target.value)) {
             portfolio.rebalance = target.value;
-            onChange(portfolio, { structural: false });
+            // Re-render to show or hide the band fields.
+            onChange(portfolio, { structural: true });
+        } else if (target.dataset.field === 'band-absolute' || target.dataset.field === 'band-relative') {
+            // Committed on change (blur/enter), not per keystroke, so typing "1" on the way to "10" is not
+            // clamped. Input is clamped to the limits; an empty or unreadable value keeps the previous one.
+            const key = target.dataset.field === 'band-absolute' ? 'absolute' : 'relative';
+            const [min, max] = BAND_LIMITS[key];
+            const value = target.value === '' ? NaN : Number(target.value);
+            const current = normalizeBand(portfolio.band);
+            portfolio.band = { ...current, [key]: Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : current[key] };
+            onChange(portfolio, { structural: true });
         } else if (target.dataset.field === 'market' && assetIndex !== null) {
             portfolio.assets[assetIndex].market = target.value === 'Fund' ? 'Fund' : 'CN';
             onChange(portfolio, { structural: true });

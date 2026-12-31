@@ -77,18 +77,21 @@ state = {
 
 ### `backtestEngine.js`
 
-- `runBacktest({ assets, prices, start, end, initialAmount, rebalance })` returns:
-  - `dates`, `values`, `nav`, `rebalanceDates`
+- `runBacktest({ assets, prices, start, end, initialAmount, rebalance, band })` returns:
+  - `dates`, `values`, `nav`, `rebalanceDates`, `turnover` (cumulative one-way)
   - `effectiveStart`, `effectiveEnd`, `lateAssets`
   - `startWeights`, `endWeights`, `assetReturns`
 - An asset with `cash: true` has a constant price of 1 and no series; only priced assets build the calendar and bound the period.
 - Throws `BacktestError` with code `noAssets` (also for cash-only), `badRebalance`, `noData`, or `noOverlap`.
 - `periodKey(date, mode)` decides rebalance boundaries by string slicing, never `Date` in local time.
+- `threshold` checks every close against per-asset tolerances `min(band.absolute / 100, weight × band.relative / 100)`, computed once from the normalized target weights.
+- `DEFAULT_BAND`, `BAND_LIMITS`, and `normalizeBand` (out-of-range or missing values fall back to 5/25) are exported for the editor, the stored config, and the import parser. They mirror PAM's `allocationMetrics.js` by value; the two tools share no code.
 
 ### `metrics.js`
 
-- `computeMetrics(dates, nav, riskFreeRate)` returns:
+- `computeMetrics(dates, nav, riskFreeRate, turnover)` returns:
   - `totalReturn`, `cagr`, `volatility`, `sharpe`, `calmar`
+  - `turnover` and `annualTurnover` (null when `turnover` is null, as for the benchmark)
   - `maxDrawdown` with peak and trough dates, plus the `drawdownSeries`
   - `yearly` (with `partial` flags), `bestYear`, `worstYear`
 
@@ -145,7 +148,8 @@ state = {
 - Engine: synthetic cases with known answers, run in Node against the pure modules:
   - single asset equals last/first
   - buy-and-hold weight drift
-  - monthly rebalance against a manual calculation
+  - monthly rebalance against a manual calculation, including its turnover
+  - drift band: first trigger date, a wide band that triggers less, and `normalizeBand` fallbacks
   - late listing and the forward-filled calendar
   - carry-in start
   - drawdown and yearly chaining

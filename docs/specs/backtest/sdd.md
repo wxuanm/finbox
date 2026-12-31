@@ -28,18 +28,18 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
   - A-shares use back-adjusted (后复权) daily closes.
   - Funds use a total-return series chained from Eastmoney's daily growth rate (`equityReturn`), which already accounts for dividends and unit splits. Unit NAV ratios are only a fallback for days without a growth rate.
 - Benchmarks are price indices from a fixed allowlist and do not include dividends.
-- Rebalancing modes: none, monthly, quarterly, yearly.
+- Rebalancing modes: none, monthly, quarterly, yearly, and a drift band (threshold).
 - Up to 3 portfolios per run, each with up to 20 assets.
 - Portfolios and parameters persist in browser `localStorage`. Price data is not persisted.
 
 ### In Scope
 
 - Backtest parameters: start date, end date, period presets (1Y/3Y/5Y/10Y/Max), initial amount, annual risk-free rate, and benchmark.
-- Portfolio editor: name, rebalance mode, asset rows (type, 6-digit code, weight %, with the starting amount = initial amount × weight shown under the weight), equal-weight button, running asset weight total, a read-only cash row, add/duplicate/remove portfolio, and collapse/expand per portfolio.
+- Portfolio editor: name, rebalance mode (with the two band inputs when the mode is the drift band), asset rows (type, 6-digit code, weight %, with the starting amount = initial amount × weight shown under the weight), equal-weight button, running asset weight total, a read-only cash row, add/duplicate/remove portfolio, and collapse/expand per portfolio.
 - Collapse: clicking a portfolio title hides its editor and shows a summary (asset count, rebalance mode, cash %, and the asset list). The state persists with the config. A collapsed portfolio that fails validation is expanded on run; a duplicate starts expanded.
 - Cash: any part of 100% not covered by asset rows is held as cash. It is derived at run time (never stored), earns no interest, and is listed in asset details.
 - Results:
-  - Metrics: final value, total return, CAGR, max drawdown, annualized volatility, Sharpe, Calmar, best year, worst year.
+  - Metrics: final value, total return, CAGR, max drawdown, annualized volatility, Sharpe, Calmar, annual turnover, best year, worst year.
   - Charts: cumulative return (with zoom), drawdown, annual returns.
   - Tables: returns by year, and per-asset start weight and amount, end weight and amount, and period return.
 - Notices for late-listed assets and for aligned start dates. Errors for failed assets.
@@ -59,6 +59,7 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 
 - As an investor, I enter a few A-shares and funds with target weights and see how the mix would have performed.
 - I compare quarterly rebalancing against buy-and-hold for the same assets.
+- I compare a drift band against calendar rebalancing and see how much each trades.
 - I see whether a portfolio beat 沪深300 over the same period.
 - I see which calendar years were good or bad, and how far the portfolio fell at its worst.
 
@@ -81,7 +82,8 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 {
   id: 'p…',                 // stable id
   name: '',                 // optional; empty shows "组合 N" / "Portfolio N"
-  rebalance: 'none' | 'monthly' | 'quarterly' | 'yearly',
+  rebalance: 'none' | 'monthly' | 'quarterly' | 'yearly' | 'threshold',
+  band: { absolute: 5, relative: 25 }, // drift band, used by 'threshold' only; kept when switching modes
   assets: [{ market: 'CN' | 'Fund', code: '600519', weight: 50 }],
   collapsed: false,         // editor UI only; does not affect the backtest
   index: 1                  // 1-based position; drives default name and series colour
@@ -98,11 +100,13 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 
 ```text
 /backtest/#import=<base64url(UTF-8 JSON)>
-{ v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name? }] }] }
+{ v: 1, source: 'pam', portfolios: [{ name, rebalance, band?, assets: [{ market, code, weight, name? }] }] }
 ```
 
+- `band` is optional and only read for `rebalance: 'threshold'`. Adding it did not bump `v`: older parsers ignore it, but they also turn the unknown `threshold` mode into `none`, so PAM and Backtest deploy together.
+
 - Read once on boot and on `hashchange` (a link pasted into an open tab), then removed from the address bar with `history.replaceState`, so a reload or a copied URL never imports twice.
-- Untrusted input: only `v: 1` is accepted; at most 3 portfolios and 20 assets each; only `CN`/`Fund`, six-digit codes, weights in (0, 100] rounded to two decimals, unique per portfolio; unknown rebalance modes become `none`; names lose control characters and angle brackets and are cut to 40 characters. Portfolios left with no assets are dropped. A fragment that fails these rules, or is over 16,000 characters, shows `链接中的组合无法读取，已忽略。`.
+- Untrusted input: only `v: 1` is accepted; at most 3 portfolios and 20 assets each; only `CN`/`Fund`, six-digit codes, weights in (0, 100] rounded to two decimals, unique per portfolio; unknown rebalance modes become `none`; a missing or out-of-range band value becomes 5/25; names lose control characters and angle brackets and are cut to 40 characters. Portfolios left with no assets are dropped. A fragment that fails these rules, or is over 16,000 characters, shows `链接中的组合无法读取，已忽略。`.
 - Nothing changes until the user acts on the banner above the portfolio cards: `替换当前组合`, `追加` (disabled when the total would exceed 3), or `忽略`. Appending collapses the existing cards so the new ones are in view. The banner repeats the survivorship-bias note.
 - Asset names from the import fill `state.names` only where the API has not already resolved one, so the editor shows them before the first run.
 - The applied portfolios go through the normal sanitizers and run validation, and persist like hand-entered ones.
@@ -133,7 +137,11 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 4. **Effective end**: the earliest last-available date across assets.
 5. **Day 0**: units = `initialAmount × weight / price`. Weights are normalized to sum to 1.
    - Cash (weight `100 − Σ asset weights`, when positive) is an asset with a constant price of 1. It adds no calendar dates and does not affect the effective start or end. A portfolio of only cash is rejected.
-6. **Rebalancing**: on the first calendar trading day of a new month, quarter, or year, units are reset to target weights at that day's close.
+6. **Rebalancing**: units are reset to target weights at the close of the day that triggers it.
+   - Calendar modes: the first calendar trading day of a new month, quarter, or year.
+   - Drift band (`threshold`): checked at every close. It triggers when any asset, the cash leg included, has `|weight − target| > min(absolute pp, target × relative%)`. This is the same 5/25 rule and limits (absolute 0.5–20, relative 5–100) as PAM's allocation alerts, applied per asset because a Backtest portfolio has no categories. The whole portfolio goes back to target, not just to the band edge.
+   - Forward-filled prices (holidays, QDII lag, suspensions) count as real closes, so a stale price can delay or trigger a band check by a day.
+   - Turnover: each rebalance adds `Σ|value after − value before| / 2 / portfolio value` (one-way: what is bought, which equals what is sold). The initial purchase is not counted.
 7. **Value**: `Σ units × price` each day; NAV = value / initialAmount.
 
 ### Multi-Portfolio Alignment
@@ -150,6 +158,7 @@ Show how a target-weight portfolio of A-shares and funds would have performed hi
 - Annualized volatility: sample standard deviation of daily returns × √252.
 - Sharpe: `(CAGR − risk-free) / volatility`.
 - Calmar: `CAGR / |max drawdown|`.
+- Annual turnover: cumulative one-way turnover / `years`. The cell's tooltip shows the cumulative figure. The benchmark shows `--`. No trading cost is applied; at zero cost, frequent rebalancing can look better than it would be in practice.
 - Calendar-year return: last NAV of the year ÷ last NAV of the previous year (or the first NAV) − 1.
   - The first year is partial when it starts after Jan 10. The last year is partial when it ends before Dec 20.
   - Best and worst year exclude partial years, unless only one year exists.
@@ -191,6 +200,8 @@ See `technical-design.md`.
 - A late-listed asset produces a notice, and every result starts on the same date.
 - Selecting "None" as benchmark removes the benchmark row, line, and bars.
 - Config, theme, and language survive a reload.
+- A 50/50 portfolio of a rising and a flat asset with the 5/25 band rebalances on the first close where the rising asset's weight passes 55%, and its turnover matches a hand calculation. A band that never triggers shows `再平衡 0 次`.
+- An imported `threshold` portfolio keeps its band; an old link without `band` gets 5/25.
 - An `#import=` link shows the banner, is cleared from the address bar, and changes no portfolio until replace or append; append is disabled when it would exceed 3 portfolios; a malformed link shows the invalid notice.
 
 ### Data Acceptance

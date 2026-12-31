@@ -1,10 +1,11 @@
 // Reads portfolios handed over in the URL fragment, e.g. from PAM's allocation view:
 //   /backtest/#import=<base64url(UTF-8 JSON)>
-//   { v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name? }] }] }
+//   { v: 1, source: 'pam', portfolios: [{ name, rebalance, band?, assets: [{ market, code, weight, name? }] }] }
+// `band` ({ absolute, relative }) only matters for `rebalance: 'threshold'`; out-of-range values fall back to 5/25.
 // The fragment never reaches the server. Everything here is untrusted input: only the fields the
 // editor already accepts survive, and the result still goes through the normal run validation.
 // Pure apart from the `location`/`history` access in `takeImportFromLocation`.
-import { REBALANCE_MODES } from '../engine/backtestEngine.js';
+import { REBALANCE_MODES, normalizeBand } from '../engine/backtestEngine.js';
 
 const IMPORT_PARAM = 'import';
 const SUPPORTED_VERSION = 1;
@@ -14,7 +15,7 @@ const MAX_ASSETS = 20;
 const MAX_ENCODED_LENGTH = 16000;
 
 /**
- * @returns {{ source: string, portfolios: {name, rebalance, assets: {market, code, weight}[]}[], names: Record<string,string> } | null}
+ * @returns {{ source: string, portfolios: {name, rebalance, band, assets: {market, code, weight}[]}[], names: Record<string,string> } | null}
  *   null when the hash has no import; `{ error: true }` when it has one that cannot be read.
  */
 export function parseImportHash(hash) {
@@ -52,6 +53,7 @@ export function parseImportHash(hash) {
         return {
             name: cleanText(portfolio?.name),
             rebalance: REBALANCE_MODES.includes(portfolio?.rebalance) ? portfolio.rebalance : 'none',
+            band: normalizeBand(portfolio?.band),
             assets
         };
     }).filter(portfolio => portfolio.assets.length > 0);

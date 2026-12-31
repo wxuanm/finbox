@@ -1,5 +1,5 @@
 import { CONFIG_KEY, PREFERENCES_KEY, readPayload, writePayload } from '../utils/storage.js';
-import { REBALANCE_MODES } from '../engine/backtestEngine.js';
+import { DEFAULT_BAND, REBALANCE_MODES, normalizeBand } from '../engine/backtestEngine.js';
 
 const MARKETS = ['CN', 'Fund'];
 export const MAX_PORTFOLIOS = 3;
@@ -36,6 +36,7 @@ export function defaultPortfolio(index = 1) {
         id: newPortfolioId(),
         name: '',
         rebalance: 'quarterly',
+        band: { ...DEFAULT_BAND }, // used by the `threshold` mode only; kept when switching modes
         assets: [
             { market: 'CN', code: '600519', weight: 50 },
             { market: 'Fund', code: '110011', weight: 50 }
@@ -100,6 +101,7 @@ function sanitizePortfolios(portfolios) {
         id: typeof portfolio?.id === 'string' ? portfolio.id : defaultPortfolio(i + 1).id,
         name: typeof portfolio?.name === 'string' ? portfolio.name.slice(0, 40) : '',
         rebalance: REBALANCE_MODES.includes(portfolio?.rebalance) ? portfolio.rebalance : 'none',
+        band: normalizeBand(portfolio?.band),
         assets: Array.isArray(portfolio?.assets)
             ? portfolio.assets.slice(0, 20).map(asset => ({
                 market: MARKETS.includes(asset?.market) ? asset.market : 'CN',

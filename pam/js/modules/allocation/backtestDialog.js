@@ -72,7 +72,15 @@ function renderBacktestDialog() {
         portfolios.push({ name: t('allocationBacktestCurrentName'), rebalance: 'none', mix: result.current, note: t('allocationBacktestCurrentNote') });
     }
     if (result?.target) {
-        portfolios.push({ name: t('allocationBacktestTargetName'), rebalance: 'quarterly', mix: result.target, note: t('allocationBacktestTargetNote') });
+        // Rebalanced on the same drift band this page uses for its under/over alerts.
+        const band = view.plan.band;
+        portfolios.push({
+            name: t('allocationBacktestTargetName'),
+            rebalance: 'threshold',
+            band,
+            mix: result.target,
+            note: t('allocationBacktestTargetNote', { absolute: band.absolute, relative: band.relative })
+        });
     }
 
     if (portfolios.length === 0) {
@@ -100,7 +108,7 @@ function renderBacktestDialog() {
         ${warnings.length > 0 ? `<ul class="alloc-backtest-warnings">${warnings.map(text => `<li>${text}</li>`).join('')}</ul>` : ''}
         ${portfolios.map(renderPortfolio).join('')}
     `;
-    const hash = buildBacktestHash(portfolios.map(({ name, rebalance, mix }) => ({ name, rebalance, assets: mix.assets })));
+    const hash = buildBacktestHash(portfolios.map(({ name, rebalance, band, mix }) => ({ name, rebalance, band, assets: mix.assets })));
     setLinkEnabled(link, `${BACKTEST_PATH}${hash}`);
 }
 

@@ -61,6 +61,7 @@ export function renderResults(container) {
                         <th class="num">${escapeHtml(t(lang, 'colVolatility'))}</th>
                         <th class="num">${escapeHtml(t(lang, 'colSharpe'))}</th>
                         <th class="num">${escapeHtml(t(lang, 'colCalmar'))}</th>
+                        <th class="num" title="${escapeHtml(t(lang, 'turnoverHint'))}">${escapeHtml(t(lang, 'colTurnover'))}</th>
                         <th class="num">${escapeHtml(t(lang, 'colBestYear'))}</th>
                         <th class="num">${escapeHtml(t(lang, 'colWorstYear'))}</th>
                     </tr>
@@ -93,7 +94,7 @@ function renderMetricsRow(result, lang) {
     const finalValue = run.values[run.values.length - 1];
     const sub = result.isBenchmark
         ? t(lang, 'benchmarkTag')
-        : `${result.rebalanceLabel}${run.rebalanceDates.length ? ` · ${t(lang, 'rebalanceCount', { count: run.rebalanceDates.length })}` : ''}`;
+        : rebalanceSub(result, lang);
     const yearCell = item => (item
         ? `<td class="num ${trendClass(item.return)}"><span class="row-sub-inline">${escapeHtml(item.year)}</span> ${formatPercent(item.return)}</td>`
         : '<td class="num">--</td>');
@@ -112,6 +113,7 @@ function renderMetricsRow(result, lang) {
             <td class="num">${formatPercent(metrics.volatility, { signed: false })}</td>
             <td class="num">${formatRatio(metrics.sharpe)}</td>
             <td class="num">${formatRatio(metrics.calmar)}</td>
+            <td class="num" title="${escapeHtml(turnoverTitle(metrics, lang))}">${formatPercent(metrics.annualTurnover, { signed: false })}</td>
             ${yearCell(metrics.bestYear)}
             ${yearCell(metrics.worstYear)}
         </tr>`;
@@ -123,7 +125,7 @@ function renderMetricCard(result, lang) {
     const finalValue = run.values[run.values.length - 1];
     const sub = result.isBenchmark
         ? t(lang, 'benchmarkTag')
-        : `${result.rebalanceLabel}${run.rebalanceDates.length ? ` · ${t(lang, 'rebalanceCount', { count: run.rebalanceDates.length })}` : ''}`;
+        : rebalanceSub(result, lang);
     const stat = (labelKey, value, cls = '') => `
         <div class="metric-stat">
             <dt>${escapeHtml(t(lang, labelKey))}</dt>
@@ -149,10 +151,24 @@ function renderMetricCard(result, lang) {
                 ${stat('colVolatility', formatPercent(metrics.volatility, { signed: false }))}
                 ${stat('colSharpe', formatRatio(metrics.sharpe))}
                 ${stat('colCalmar', formatRatio(metrics.calmar))}
+                ${result.isBenchmark ? '' : stat('colTurnover', formatPercent(metrics.annualTurnover, { signed: false }))}
                 ${stat('colBestYear', year(metrics.bestYear), trendClass(metrics.bestYear?.return))}
                 ${stat('colWorstYear', year(metrics.worstYear), trendClass(metrics.worstYear?.return))}
             </dl>
         </article>`;
+}
+
+// A drift band that never triggers still says "0 rebalances", so the setting visibly took effect.
+function rebalanceSub(result, lang) {
+    const count = result.run.rebalanceDates.length;
+    const showCount = count > 0 || result.rebalance === 'threshold';
+    return `${result.rebalanceLabel}${showCount ? ` · ${t(lang, 'rebalanceCount', { count })}` : ''}`;
+}
+
+// Benchmark rows have no turnover (shown as --).
+function turnoverTitle(metrics, lang) {
+    if (metrics.turnover === null) return '';
+    return t(lang, 'turnoverTotal', { total: formatPercent(metrics.turnover, { signed: false }) });
 }
 
 function renderYearlyTable(results, lang) {

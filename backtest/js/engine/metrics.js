@@ -7,8 +7,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * @param {string[]} dates ascending YYYY-MM-DD
  * @param {number[]} nav   NAV normalised to start at 1
  * @param {number} riskFreeRate annual, as a fraction (0.02 = 2%)
+ * @param {number|null} turnover cumulative one-way turnover from runBacktest; null for none (benchmark)
  */
-export function computeMetrics(dates, nav, riskFreeRate = 0) {
+export function computeMetrics(dates, nav, riskFreeRate = 0, turnover = null) {
     const first = nav[0];
     const last = nav[nav.length - 1];
     const totalReturn = last / first - 1;
@@ -34,6 +35,8 @@ export function computeMetrics(dates, nav, riskFreeRate = 0) {
         volatility,
         sharpe: cagr !== null && volatility > 0 ? (cagr - riskFreeRate) / volatility : null,
         calmar: cagr !== null && drawdown.maxDrawdown < 0 ? cagr / Math.abs(drawdown.maxDrawdown) : null,
+        turnover,
+        annualTurnover: turnover !== null && years > 0 ? turnover / years : null,
         yearly,
         bestYear: sortedYears.length ? sortedYears[sortedYears.length - 1] : null,
         worstYear: sortedYears.length ? sortedYears[0] : null,

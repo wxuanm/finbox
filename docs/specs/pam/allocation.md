@@ -306,7 +306,7 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 ### Portfolios
 
 - `当前持仓`: every instrument in the scope, weighted by market value (instruments merged across accounts as in the class rows), rebalance `none`.
-- `目标配置`: built only when the scope × dimension has targets. Each category's target weight is split over the category's holdings by their market value inside the category, rebalance `quarterly`. Weight never leaves its category: in `剔除` mode an unpriceable holding hands its share to the priceable holdings of the same category.
+- `目标配置`: built only when the scope × dimension has targets. Each category's target weight is split over the category's holdings by their market value inside the category, rebalance `threshold` with the plan's band (5/25 unless changed). The Backtest checks the band per asset rather than per category, so it can trigger more often than this page's alerts; the portfolio note says so. Weight never leaves its category: in `剔除` mode an unpriceable holding hands its share to the priceable holdings of the same category.
 - Backtestable means market `CN` or `Fund` with a six-digit symbol. Cash-market rows, and manually priced rows classed `cash`, become the Backtest's implicit cash leg (100% minus the asset weights).
 - Everything else (the `Other` market, symbols that are not six digits) is unsupported. The dialog lists it with its share and offers `剔除，其余按比例放大` (default) or `按现金处理`. The choice is a scratch setting, never persisted.
 - A category with a target but no holdings has no instrument to test. On the asset-class dimension a `cash` target becomes cash; any other is dropped or counted as cash by the same choice, and the dialog names the categories.
@@ -318,8 +318,10 @@ All P1/P2 formulas run unchanged on the active dimension's category keys instead
 
 ```text
 /backtest/#import=<base64url(UTF-8 JSON)>
-{ v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name }] }] }
+{ v: 1, source: 'pam', portfolios: [{ name, rebalance, band?, assets: [{ market, code, weight, name }] }] }
 ```
+
+- `band` (`{ absolute, relative }`) is sent only with `rebalance: 'threshold'`.
 
 - Only weights, codes, and display names travel, never amounts; amount privacy therefore needs no masking here. The fragment is not sent to the server or written to its logs.
 - `在回测中打开` is a plain `<a target="_blank" rel="noopener">`, so popup blockers do not interfere and middle-click works. Its `href` is rebuilt whenever the dialog re-renders.

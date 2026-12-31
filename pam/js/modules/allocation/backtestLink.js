@@ -3,7 +3,8 @@
 //
 // Handoff contract (v1), read by backtest/js/config/importLink.js:
 //   /backtest/#import=<base64url(UTF-8 JSON)>
-//   { v: 1, source: 'pam', portfolios: [{ name, rebalance, assets: [{ market, code, weight, name }] }] }
+//   { v: 1, source: 'pam', portfolios: [{ name, rebalance, band?, assets: [{ market, code, weight, name }] }] }
+// `band` ({ absolute, relative }, the plan's drift band) is sent only with `rebalance: 'threshold'`.
 // Weights are percentages with two decimals; cash is implicit (100 minus the asset weights). Only
 // weights travel, never amounts, and the fragment is never sent to the server.
 import { instrumentKey } from './allocationMetrics.js';
@@ -85,7 +86,7 @@ export function buildBacktestPortfolios({ classes, targets = null, mode = 'drop'
     };
 }
 
-// `portfolios`: [{ name, rebalance, assets: [{ market, code, weight, name }] }]
+// `portfolios`: [{ name, rebalance, band?, assets: [{ market, code, weight, name }] }]
 export function buildBacktestHash(portfolios) {
     const payload = {
         v: BACKTEST_LINK_VERSION,
@@ -93,6 +94,9 @@ export function buildBacktestHash(portfolios) {
         portfolios: portfolios.map(portfolio => ({
             name: clip(portfolio.name),
             rebalance: portfolio.rebalance,
+            ...(portfolio.rebalance === 'threshold' && portfolio.band
+                ? { band: { absolute: portfolio.band.absolute, relative: portfolio.band.relative } }
+                : {}),
             assets: portfolio.assets.map(asset => ({
                 market: asset.market,
                 code: asset.code,

@@ -22,6 +22,7 @@ import {
     portfolioDisplayName,
     renderPortfolioEditor,
     cashWeight,
+    rebalanceLabel,
     seriesColorVar,
     validatePortfolio
 } from './ui/portfolioEditor.js';
@@ -35,12 +36,6 @@ const ECHARTS_SOURCES = [
 ];
 const ECHARTS_LOAD_TIMEOUT_MS = 10000;
 const BENCHMARK_COLOR_VAR = '--chart-benchmark';
-const REBALANCE_LABEL_KEYS = {
-    none: 'rebalanceNone',
-    monthly: 'rebalanceMonthly',
-    quarterly: 'rebalanceQuarterly',
-    yearly: 'rebalanceYearly'
-};
 const PRESET_YEARS = { '1y': 1, '3y': 3, '5y': 5, '10y': 10, max: 25 };
 const CASH_KEY = 'Cash'; // synthetic asset key; cash is never fetched
 
@@ -171,6 +166,7 @@ function applyImport(action) {
             ...defaultPortfolio(i + 1),
             name: portfolio.name,
             rebalance: portfolio.rebalance,
+            band: { ...portfolio.band },
             assets: portfolio.assets.map(asset => ({ ...asset }))
         }));
         if (action === 'replace') {
@@ -207,6 +203,7 @@ function handlePortfolioAction(action, portfolio) {
             id: newPortfolioId(),
             collapsed: false, // open the copy so it can be edited right away
             name: portfolio.name ? `${portfolio.name} ${t(state.lang, 'copySuffix')}`.slice(0, 40) : '',
+            band: { ...portfolio.band },
             assets: portfolio.assets.map(asset => ({ ...asset }))
         };
         state.portfolios.splice(state.portfolios.indexOf(portfolio) + 1, 0, copy);
@@ -351,7 +348,7 @@ function buildRun({ series, failed, benchmarkKey, start, end, initialAmount, ris
             return;
         }
         try {
-            const probe = runBacktest({ assets, prices, start, end, initialAmount, rebalance: portfolio.rebalance });
+            const probe = runBacktest({ assets, prices, start, end, initialAmount, rebalance: portfolio.rebalance, band: portfolio.band });
             if (probe.lateAssets.length) {
                 notices.push(t(lang, 'scoped', {
                     name,
@@ -381,17 +378,18 @@ function buildRun({ series, failed, benchmarkKey, start, end, initialAmount, ris
         try {
             const aligned = probe.effectiveStart === commonStart && probe.effectiveEnd === commonEnd
                 ? probe
-                : runBacktest({ assets, prices, start: commonStart, end: commonEnd, initialAmount, rebalance: portfolio.rebalance });
+                : runBacktest({ assets, prices, start: commonStart, end: commonEnd, initialAmount, rebalance: portfolio.rebalance, band: portfolio.band });
             results.push({
                 id: portfolio.id,
                 name,
                 rebalance: portfolio.rebalance,
-                rebalanceLabel: t(lang, REBALANCE_LABEL_KEYS[portfolio.rebalance]),
+                band: { ...portfolio.band },
+                rebalanceLabel: rebalanceLabel(portfolio.rebalance, portfolio.band, lang),
                 colorVar: seriesColorVar(portfolio),
                 isBenchmark: false,
                 assets,
                 run: aligned,
-                metrics: computeMetrics(aligned.dates, aligned.nav, riskFree / 100)
+                metrics: computeMetrics(aligned.dates, aligned.nav, riskFree / 100, aligned.turnover)
             });
         } catch (error) {
             errors.push(t(lang, 'scoped', { name, message: describeBacktestError(error, lang) }));
@@ -469,7 +467,7 @@ function relabelLastRun() {
         }
         const portfolio = state.portfolios.find(item => item.id === result.id);
         if (portfolio) result.name = portfolioDisplayName(portfolio, lang);
-        result.rebalanceLabel = t(lang, REBALANCE_LABEL_KEYS[result.rebalance]);
+        result.rebalanceLabel = rebalanceLabel(result.rebalance, result.band, lang);
         result.assets.forEach(asset => {
             if (asset.cash) asset.name = t(lang, 'cashLabel');
         });
@@ -477,7 +475,7 @@ function relabelLastRun() {
 }
 
 function snapshotConfig() {
-    return JSON.stringify(state.portfolios.map(({ id, name, rebalance, assets }) => ({ id, name, rebalance, assets })));
+    return JSON.stringify(state.portfolios.map(({ id, name, rebalance, band, assets }) => ({ id, name, rebalance, band, assets })));
 }
 
 function setRunning(running) {

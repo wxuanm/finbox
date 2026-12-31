@@ -370,6 +370,24 @@ select:focus {
     flex: none;
 }
 
+.band-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    margin: -2px 0 10px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+}
+
+.band-help {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted-text);
+}
+
 .asset-table {
     display: grid;
     gap: 6px;
