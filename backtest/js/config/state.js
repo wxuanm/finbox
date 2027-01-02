@@ -1,5 +1,6 @@
 import { CONFIG_KEY, PREFERENCES_KEY, readPayload, writePayload } from '../utils/storage.js';
 import { DEFAULT_BAND, REBALANCE_MODES, normalizeBand } from '../engine/backtestEngine.js';
+import { loadLibrary } from './library.js';
 
 const MARKETS = ['CN', 'Fund'];
 export const MAX_PORTFOLIOS = 3;
@@ -53,6 +54,7 @@ export const state = {
     theme: prefs.theme === 'dark' ? 'dark' : 'light',
     params: sanitizeParams(savedConfig?.params),
     portfolios: sanitizePortfolios(savedConfig?.portfolios),
+    library: loadLibrary(), // saved portfolios, newest first; see config/library.js
     names: {},          // "CN:600519" -> display name resolved from the API
     lastRun: null,      // { results, notices, errors }
     running: false

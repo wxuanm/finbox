@@ -27,7 +27,9 @@ import {
     validatePortfolio
 } from './ui/portfolioEditor.js';
 import { renderResults } from './ui/results.js';
-import { takeImportFromLocation } from './config/importLink.js';
+import { buildImportPayload, cleanText, encodeImportHash, takeImportFromLocation } from './config/importLink.js';
+import { MAX_LIBRARY_ENTRIES, createEntry, entryHash, saveLibrary, sameContent } from './config/library.js';
+import { bindLibrary, entryDisplayName, renderLibrary } from './ui/libraryPanel.js';
 
 // Tried in order: cdnjs first, unpkg as backup. Each source gets its own timeout.
 const ECHARTS_SOURCES = [
@@ -38,10 +40,14 @@ const ECHARTS_LOAD_TIMEOUT_MS = 10000;
 const BENCHMARK_COLOR_VAR = '--chart-benchmark';
 const PRESET_YEARS = { '1y': 1, '3y': 3, '5y': 5, '10y': 10, max: 25 };
 const CASH_KEY = 'Cash'; // synthetic asset key; cash is never fetched
+const TOAST_MS = 6000;
+const UNDO_TOAST_MS = 10000;
 
 const els = {};
 // Portfolios handed over in the URL fragment, waiting for the user to replace or append.
 let pendingImport = null;
+let toastTimer = null;
+let toastUndo = null; // set while an undo toast is showing; cleared by any later edit
 
 init();
 
@@ -56,6 +62,8 @@ async function init() {
     els.riskFree = document.getElementById('riskFree');
     els.benchmark = document.getElementById('benchmark');
     els.importBanner = document.getElementById('importBanner');
+    els.library = document.getElementById('library');
+    els.toast = document.getElementById('toast');
     pendingImport = takeImportFromLocation();
 
     applyTheme();
@@ -63,6 +71,7 @@ async function init() {
     renderParams();
     renderPortfolios();
     renderImportBanner();
+    renderLibrary(els.library);
     renderResults(els.results);
     bindEvents();
 
@@ -85,6 +94,8 @@ function bindEvents() {
         renderBenchmarkOptions();
         renderPortfolios();
         renderImportBanner();
+        renderLibrary(els.library);
+        hideToast();
         relabelLastRun();
         renderResults(els.results);
     });
@@ -101,6 +112,7 @@ function bindEvents() {
     bindPortfolioEditor(els.portfolios, {
         getPortfolio: id => state.portfolios.find(portfolio => portfolio.id === id),
         onChange: (portfolio, { structural }) => {
+            dropUndo();
             saveConfig();
             setRunError('');
             if (structural) renderPortfolios();
@@ -121,6 +133,142 @@ function bindEvents() {
         const button = event.target.closest('[data-import-action]');
         if (button) applyImport(button.dataset.importAction);
     });
+
+    bindLibrary(els.library, {
+        onLoad: entry => {
+            pendingImport = {
+                source: 'library',
+                entryName: entryDisplayName(entry, state.lang),
+                portfolios: [structuredClone(entry.portfolio)],
+                names: { ...entry.names }
+            };
+            renderImportBanner();
+            els.importBanner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        },
+        onLink: entry => copyLink(entryHash(entry)),
+        onRename: (entry, name) => {
+            dropUndo();
+            entry.portfolio.name = cleanText(name);
+            persistLibrary();
+            renderLibrary(els.library);
+        },
+        onDelete: entry => {
+            const index = state.library.indexOf(entry);
+            if (index < 0) return;
+            dropUndo();
+            state.library.splice(index, 1);
+            persistLibrary();
+            renderLibrary(els.library);
+            showToast(t(state.lang, 'toastDeleted', { name: entryDisplayName(entry, state.lang) }), {
+                undo: () => {
+                    if (state.library.length >= MAX_LIBRARY_ENTRIES) return;
+                    state.library.splice(Math.min(index, state.library.length), 0, entry);
+                    persistLibrary();
+                    renderLibrary(els.library);
+                }
+            });
+        }
+    });
+    document.getElementById('copyAllBtn').addEventListener('click', () => {
+        if (!portfoliosValid(state.portfolios)) return;
+        copyLink(encodeImportHash(buildImportPayload(state.portfolios, state.names)));
+    });
+    els.toast.addEventListener('click', event => {
+        const button = event.target.closest('[data-toast-action]');
+        if (!button) return;
+        const undo = button.dataset.toastAction === 'undo' ? toastUndo : null;
+        hideToast();
+        if (undo) undo();
+    });
+}
+
+// Saving and linking need a portfolio the run would accept; the first failure is shown in a toast.
+function portfoliosValid(portfolios) {
+    const lang = state.lang;
+    for (const portfolio of portfolios) {
+        const errors = validatePortfolio(portfolio, lang);
+        if (errors.length) {
+            showToast(t(lang, 'toastInvalid', { name: portfolioDisplayName(portfolio, lang), message: errors[0] }));
+            return false;
+        }
+    }
+    return true;
+}
+
+// Newest first. Saving a portfolio whose content is already listed renames that entry and moves it
+// to the top instead of adding a duplicate.
+function savePortfolioToLibrary(portfolio) {
+    const lang = state.lang;
+    if (!portfoliosValid([portfolio])) return;
+    const entry = createEntry(portfolio, state.names, portfolioDisplayName(portfolio, lang));
+    if (!entry) return;
+    const existing = state.library.findIndex(item => sameContent(item, entry));
+    if (existing < 0 && state.library.length >= MAX_LIBRARY_ENTRIES) {
+        showToast(t(lang, 'toastLibraryFull', { max: MAX_LIBRARY_ENTRIES }));
+        return;
+    }
+    dropUndo();
+    if (existing >= 0) state.library.splice(existing, 1);
+    state.library.unshift(entry);
+    if (!persistLibrary()) return;
+    renderLibrary(els.library);
+    showToast(t(lang, existing >= 0 ? 'toastSavedUpdated' : 'toastSaved', { name: entryDisplayName(entry, lang) }));
+}
+
+function persistLibrary() {
+    const ok = saveLibrary(state.library);
+    if (!ok) showToast(t(state.lang, 'toastStorageFailed'));
+    return ok;
+}
+
+async function copyLink(hash) {
+    const lang = state.lang;
+    if (!hash) {
+        showToast(t(lang, 'toastLinkTooLong'));
+        return;
+    }
+    const url = `${location.origin}${location.pathname}${hash}`;
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast(t(lang, 'toastLinkCopied'));
+    } catch (error) {
+        // Clipboard needs a secure context and permission; fall back to a selectable field.
+        showToast(t(lang, 'toastLinkManual'), { link: url });
+    }
+}
+
+/** `undo` adds an undo button; `link` shows a read-only field to copy by hand and keeps the toast open. */
+function showToast(message, { undo = null, link = '' } = {}) {
+    const lang = state.lang;
+    clearTimeout(toastTimer);
+    toastUndo = undo;
+    els.toast.innerHTML = `
+        <p>${escapeOption(message)}</p>
+        ${link ? `<input type="text" readonly class="toast-link" value="${escapeAttr(link)}" aria-label="URL">` : ''}
+        <div class="toast-actions">
+            ${undo ? `<button type="button" class="text-btn strong" data-toast-action="undo">${escapeOption(t(lang, 'toastUndo'))}</button>` : ''}
+            <button type="button" class="text-btn" data-toast-action="close">${escapeOption(t(lang, 'toastClose'))}</button>
+        </div>`;
+    els.toast.hidden = false;
+    if (link) {
+        const input = els.toast.querySelector('.toast-link');
+        input.focus();
+        input.select();
+    } else {
+        toastTimer = setTimeout(hideToast, undo ? UNDO_TOAST_MS : TOAST_MS);
+    }
+}
+
+function hideToast() {
+    clearTimeout(toastTimer);
+    toastUndo = null;
+    els.toast.hidden = true;
+    els.toast.innerHTML = '';
+}
+
+// An undo is only offered against the state it captured; any later edit withdraws it.
+function dropUndo() {
+    if (toastUndo) hideToast();
 }
 
 function renderImportBanner() {
@@ -140,15 +288,18 @@ function renderImportBanner() {
         return;
     }
     const { portfolios, source } = pendingImport;
+    const title = source === 'library'
+        ? t(lang, 'importLibraryTitle', { name: pendingImport.entryName })
+        : t(lang, 'importTitle', { count: portfolios.length, source: t(lang, source === 'pam' ? 'importSourcePam' : 'importSourceOther') });
     const canAppend = state.portfolios.length + portfolios.length <= MAX_PORTFOLIOS;
     const names = portfolios
         .map((portfolio, i) => `${portfolio.name || t(lang, 'defaultPortfolioName', { n: i + 1 })} (${portfolio.assets.length})`)
         .join(t(lang, 'listSeparator'));
     els.importBanner.className = 'import-banner';
     els.importBanner.innerHTML = `
-        <p><strong>${escapeOption(t(lang, 'importTitle', { count: portfolios.length, source: t(lang, source === 'pam' ? 'importSourcePam' : 'importSourceOther') }))}</strong></p>
+        <p><strong>${escapeOption(title)}</strong></p>
         <p>${escapeOption(t(lang, 'importDesc', { names }))}</p>
-        <p class="import-bias">${escapeOption(t(lang, 'importBias'))}</p>
+        ${source === 'pam' ? `<p class="import-bias">${escapeOption(t(lang, 'importBias'))}</p>` : ''}
         <div class="import-actions">
             <button type="button" class="primary-btn" data-import-action="replace">${escapeOption(t(lang, 'importReplace'))}</button>
             <button type="button" class="ghost-btn" data-import-action="append" ${canAppend ? '' : `disabled title="${escapeOption(t(lang, 'importAppendFull', { max: MAX_PORTFOLIOS }))}"`}>${escapeOption(t(lang, 'importAppend'))}</button>
@@ -169,7 +320,10 @@ function applyImport(action) {
             band: { ...portfolio.band },
             assets: portfolio.assets.map(asset => ({ ...asset }))
         }));
+        dropUndo();
+        let previous = null;
         if (action === 'replace') {
+            previous = structuredClone(state.portfolios);
             state.portfolios = portfolios;
         } else if (state.portfolios.length + portfolios.length <= MAX_PORTFOLIOS) {
             state.portfolios.forEach(portfolio => {
@@ -188,11 +342,31 @@ function applyImport(action) {
         saveConfig();
         setRunError('');
         renderPortfolios();
+        if (previous) {
+            showToast(t(state.lang, 'toastReplaced'), {
+                undo: () => {
+                    state.portfolios = previous;
+                    reindexPortfolios();
+                    saveConfig();
+                    setRunError('');
+                    renderPortfolios();
+                }
+            });
+        }
     }
     renderImportBanner();
 }
 
 function handlePortfolioAction(action, portfolio) {
+    if (action === 'save' && portfolio) {
+        savePortfolioToLibrary(portfolio);
+        return;
+    }
+    if (action === 'link' && portfolio) {
+        if (portfoliosValid([portfolio])) copyLink(encodeImportHash(buildImportPayload([portfolio], state.names)));
+        return;
+    }
+    dropUndo();
     if (action === 'add' && state.portfolios.length < MAX_PORTFOLIOS) {
         const next = defaultPortfolio(state.portfolios.length + 1);
         next.assets = [{ market: 'CN', code: '', weight: 100 }];
@@ -508,12 +682,17 @@ function applyLanguage() {
         if (i18n[lang][key] !== undefined) el.textContent = t(lang, key);
     });
     document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中';
+    document.getElementById('copyAllBtn').title = t(lang, 'libraryCopyAllHint');
     if (!state.running) els.runBtn.textContent = t(lang, 'runBacktest');
     applyTheme();
 }
 
 function escapeOption(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeAttr(value) {
+    return escapeOption(value).replace(/"/g, '&quot;');
 }
 
 function loadECharts() {

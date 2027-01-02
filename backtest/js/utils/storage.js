@@ -2,6 +2,7 @@
 const SCHEMA_VERSION = 1;
 export const CONFIG_KEY = 'backtest:v1:config';
 export const PREFERENCES_KEY = 'backtest:v1:preferences';
+export const LIBRARY_KEY = 'backtest:v1:library';
 
 export function readPayload(key, fallback) {
     try {
@@ -15,10 +16,12 @@ export function readPayload(key, fallback) {
     }
 }
 
+// Returns false when the write failed (storage full or blocked); the app keeps working without persistence.
 export function writePayload(key, data) {
     try {
         localStorage.setItem(key, JSON.stringify({ schemaVersion: SCHEMA_VERSION, data }));
+        return true;
     } catch (error) {
-        // Storage full or blocked: the app keeps working without persistence.
+        return false;
     }
 }

@@ -82,6 +82,15 @@
                     <p id="runError" class="message error" role="alert" hidden></p>
                     <button id="runBtn" class="primary-btn" type="button">开始回测</button>
                 </div>
+
+                <section id="library" class="library" aria-labelledby="libraryTitle">
+                    <div class="panel-head sub">
+                        <h2 id="libraryTitle"><span data-i18n="libraryTitle">已保存组合</span> <span class="library-count" data-role="library-count"></span></h2>
+                        <button id="copyAllBtn" type="button" class="text-btn" data-i18n="libraryCopyAll">复制全部组合链接</button>
+                    </div>
+                    <p class="library-hint" data-i18n="libraryHint"></p>
+                    <ul class="library-list" data-role="library-list"></ul>
+                </section>
             </section>
 
             <section class="panel results-panel" aria-labelledby="resultsTitle">
@@ -92,6 +101,7 @@
             </section>
         </main>
     </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <script type="module" src="js/app.js"></script>
 </body>
 </html>

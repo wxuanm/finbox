@@ -37,6 +37,6 @@
 - [x] Drift-band (`threshold`) rebalancing with PAM's 5/25 rule, annual turnover in the results, and the band in the PAM handoff.
 - [ ] Regular contributions (DCA) and transaction-cost assumptions (turnover is already reported, so a cost in bp can apply to it).
 - [ ] Total-return benchmark indices (e.g. 沪深300全收益).
-- [ ] Shareable URL encoding of portfolios.
+- [x] Shareable `#import=` links for single portfolios and all current portfolios, and a local saved-portfolio list (one portfolio per entry, same payload); no backtest parameters. Undo for replace and delete.
 - [x] Import portfolios from PAM's allocation view through a versioned `#import=` URL fragment (no shared code or storage); see SDD Portfolio Import.
 - [ ] Edge caching of `/api/history` with the Cache API.

@@ -52,7 +52,8 @@
 ## Backtest Notes
 
 - `backtest/js/engine/backtestEngine.js` and `backtest/js/engine/metrics.js` are pure: keep them free of DOM, `state`, i18n, and local-timezone helpers. Dates are `YYYY-MM-DD` strings compared lexically; they can be tested directly in Node.
-- Storage keys are `backtest:v1:config` and `backtest:v1:preferences`, wrapped as `{ schemaVersion: 1, data }`. Price history is only cached in memory.
+- Storage keys are `backtest:v1:config`, `backtest:v1:preferences`, and `backtest:v1:library`, wrapped as `{ schemaVersion: 1, data }`. Price history is only cached in memory.
+- Saved-list entries (`js/config/library.js`) store the same v1 `#import=` payload as links, one portfolio each, and are validated by `parseImportPayload` in `js/config/importLink.js`; change the payload rules there once for PAM links, copied links, and the list. Neither links nor entries carry backtest parameters.
 - When several portfolios run, they and the benchmark are re-simulated on one shared period (latest effective start to earliest effective end). Keep that alignment when adding metrics so rows stay comparable.
 - The benchmark list in `backtest/js/config/state.js` must stay within `INDEX_SECIDS` in `functions/api/history.js`.
 - ECharts is loaded at runtime (cdnjs, then unpkg); tables must keep rendering without it.

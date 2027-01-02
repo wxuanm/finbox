@@ -239,6 +239,7 @@ select:focus {
 
 .portfolio-card-title {
     display: flex;
+    flex-wrap: wrap; /* the tools drop below the name when they do not fit (e.g. English at 390px) */
     align-items: center;
     gap: 2px;
     min-width: 0;
@@ -314,8 +315,14 @@ select:focus {
 
 .card-tools {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 2px;
     margin-left: auto;
+}
+
+.portfolio-slot {
+    min-width: 0;
 }
 
 .text-btn {
@@ -622,6 +629,133 @@ select:focus {
 
 .import-actions .ghost-btn {
     height: 34px;
+}
+
+.text-btn.strong {
+    color: var(--primary-color);
+}
+
+/* Saved-portfolio list (this browser only) */
+.library .panel-head {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.library .panel-head h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.library-count {
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-text);
+}
+
+.library-hint {
+    margin: -4px 0 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted-text);
+}
+
+.library-list {
+    display: grid;
+    gap: 6px;
+    max-height: 420px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.library-empty {
+    padding: 14px 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    text-align: center;
+    color: var(--muted-text);
+}
+
+.library-item {
+    display: grid;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+}
+
+.library-item-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--muted-text);
+}
+
+.library-item-main strong {
+    overflow: hidden;
+    font-size: 14px;
+    color: var(--heading-color);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.library-item-main input {
+    height: 30px;
+}
+
+.library-meta,
+.library-assets {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.library-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-left: -8px;
+}
+
+/* Transient message with optional undo, bottom of the viewport */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    display: grid;
+    gap: 6px;
+    width: min(440px, calc(100vw - 32px));
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-color);
+    box-shadow: var(--shadow-md);
+    font-size: 13px;
+    color: var(--text-color);
+    transform: translateX(-50%);
+}
+
+.toast p {
+    margin: 0;
+}
+
+.toast-link {
+    height: 32px;
+    font-size: 12px;
+}
+
+.toast-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
 }
 
 .empty-state {

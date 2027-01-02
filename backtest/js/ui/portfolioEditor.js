@@ -92,6 +92,8 @@ export function renderPortfolioEditor(container, portfolio, { canAdd = false, ca
                     <strong>${escapeHtml(portfolioDisplayName(portfolio, lang))}</strong>
                 </button>
                 <span class="card-tools">
+                    <button type="button" class="text-btn" data-action="save-portfolio" title="${escapeHtml(t(lang, 'savePortfolioHint'))}">${escapeHtml(t(lang, 'savePortfolio'))}</button>
+                    <button type="button" class="text-btn" data-action="link-portfolio" title="${escapeHtml(t(lang, 'linkPortfolioHint'))}">${escapeHtml(t(lang, 'linkPortfolio'))}</button>
                     <button type="button" class="text-btn" data-action="duplicate-portfolio" ${canAdd ? '' : 'disabled'}>${escapeHtml(t(lang, 'duplicatePortfolio'))}</button>
                     <button type="button" class="text-btn danger" data-action="remove-portfolio" ${canRemove ? '' : 'disabled'}>${escapeHtml(t(lang, 'removePortfolio'))}</button>
                 </span>
@@ -273,8 +275,14 @@ export function bindPortfolioEditor(root, { getPortfolio, onChange, onPortfolioA
         }
         const { portfolio, assetIndex } = locate(button, getPortfolio);
         if (!portfolio) return;
-        if (action === 'duplicate-portfolio' || action === 'remove-portfolio') {
-            onPortfolioAction(action === 'duplicate-portfolio' ? 'duplicate' : 'remove', portfolio);
+        const portfolioActions = {
+            'duplicate-portfolio': 'duplicate',
+            'remove-portfolio': 'remove',
+            'save-portfolio': 'save',
+            'link-portfolio': 'link'
+        };
+        if (portfolioActions[action]) {
+            onPortfolioAction(portfolioActions[action], portfolio);
             return;
         }
 

@@ -19,13 +19,15 @@ backtest/
    ├─ api/historyApi.js      # /api/history client, 25-item chunks, in-memory cache
    ├─ config/
    │  ├─ i18n.js             # zh/en strings + t(lang, key, values)
-   │  ├─ importLink.js       # Parses and strips the #import= fragment (PAM handoff)
+   │  ├─ importLink.js       # #import= payload: parse/validate (links and saved entries), build, encode
+   │  ├─ library.js          # Saved-portfolio list: load/sanitize, save, entry helpers
    │  └─ state.js            # Runtime state, defaults, sanitizers, benchmarks list
    ├─ engine/
    │  ├─ backtestEngine.js   # runBacktest(): calendar, forward fill, rebalancing
    │  └─ metrics.js          # computeMetrics(): returns, drawdown, volatility, yearly
    ├─ ui/
    │  ├─ portfolioEditor.js  # Portfolio cards, validation, delegated editor events
+   │  ├─ libraryPanel.js     # Saved-portfolio list rendering, inline rename, delegated events
    │  └─ results.js          # Messages, metric table/cards, charts, yearly and asset tables
    └─ utils/
       ├─ formatter.js        # Percent/money/ratio formatting, escapeHtml, trend class
@@ -40,6 +42,7 @@ state = {
   theme: 'light' | 'dark',
   params: { start, end, initialAmount, riskFree, benchmark },
   portfolios: [/* see SDD */],
+  library: [{ id, savedAt, portfolio, names }], // parsed saved entries, newest first
   names: { 'CN:600519': '贵州茅台' },          // resolved from API responses
   lastRun: { results, notices, errors, inputs, configSnapshot } | null,
   running: false
@@ -55,8 +58,10 @@ state = {
 |---|---|
 | `backtest:v1:config` | `{ schemaVersion: 1, data: { params, portfolios } }` |
 | `backtest:v1:preferences` | `{ schemaVersion: 1, data: { lang, theme } }` |
+| `backtest:v1:library` | `{ schemaVersion: 1, data: [{ id, savedAt, payload }] }` |
 
 - Loaded values are sanitized: at most 3 portfolios and 20 assets each, only known markets and rebalance modes, and a benchmark from the allowlist (or empty).
+- Saved entries store the same v1 payload object as a link (not the base64 string). `loadLibrary` runs each through `parseImportPayload`, drops unreadable ones, keeps at most 50, and replaces missing or duplicate ids. `writePayload` returns false when the browser refuses the write, which the list reports in a toast.
 - Price series are kept only in the session's memory cache, one entry per `market:symbol` together with the start it was fetched from. A later start is served by slicing the cached points (values do not depend on `start`); only an earlier start, or an item not yet loaded, triggers a fetch.
 
 ## Boot Flow
@@ -108,6 +113,13 @@ state = {
 - Typing in a name, code, or weight updates the DOM in place, so focus is kept. Each weight (and the cash row) shows `weightAmountText` = `initialAmount × weight / 100`, display only; changing the initial amount re-renders the list. Changing a market or adding or removing rows re-renders the list.
 - The title is a `toggle-collapse` button (`aria-expanded`). Toggling flips `portfolio.collapsed` and re-renders; a collapsed card renders a summary and a `hidden` body.
 - `cashWeight(portfolio)` = `100 − weightTotal`, floored at 0. It drives the read-only cash row; `app.js` `buildRun` appends it as a `cash: true` asset (key `Cash`) when positive. Cash is never persisted.
+
+### `importLink.js` and `library.js`
+
+- `parseImportHash(hash)` decodes the fragment and calls `parseImportPayload(payload)`, which holds every validation rule; saved entries use the same function, so a link and an entry can never disagree.
+- `buildImportPayload(portfolios, names)` writes `source: 'backtest'`, always includes `band`, and adds an asset `name` only when one is known. `encodeImportHash` returns null past the 16,000-character parser limit (3 × 20 assets fit well under it).
+- `createEntry` round-trips a card through build → parse so the stored entry is exactly what a reload reads back. `sameContent` compares rebalance, band, and asset market/code/weight, ignoring names.
+- `app.js` owns the flows: `savePortfolioToLibrary`, `copyLink` (clipboard, else a selectable field in the toast), the library `onLoad` that sets `pendingImport` with `source: 'library'`, and the toast with undo for replace and delete. `dropUndo()` runs on any later edit so an undo never restores over newer changes.
 
 ## API Design: `/api/history`
 
